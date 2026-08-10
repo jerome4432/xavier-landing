@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<!--
+  THE HYBRID METHOD : fichier unique, autonome.
+  CSS et JS integres. Rien a heberger a part LES IMAGES.
+
+  AVANT DE PUBLIER : remplace partout la chaine   assets/img/
+  par l'adresse de tes images, barre oblique finale comprise. Exemple :
+      assets/img/hero-summit.jpg
+  devient
+      https://cdn.jsdelivr.net/gh/jerome4432/hybrid-assets@SHA/hero-summit.jpg
+  17 occurrences pour 11 fichiers .jpg : le hero est servi par <picture>, ses
+  sources apparaissent plusieurs fois. Un seul rechercher-remplacer suffit.
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" id="metadesc" content="The Hybrid Method by Xavier Ladouceur : entrainement hybride force, endurance et mobilite. Plan adaptatif hebdomadaire.">
+<title>The Hybrid Method by Xavier Ladouceur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;700&family=Inter:wght@300..800&display=swap">
+<style>
+:root{
+    --bg:#FFFFFF; --s1:#F7F8F9; --s2:#EFF1F3; --s3:#E4E7EA;
+    --ink:#0B0D0F; --ink2:#5C636B; --mut:#8B929A;
+    --line:rgba(11,13,15,.10); --line2:rgba(11,13,15,.18);
+    /* un seul bleu ciel d'accent, decline en 3 valeurs de la meme teinte */
+    --acc:#1B6CF0; --acc-d:#1557C8; --acc-soft:rgba(27,108,240,.10);
+    /* theme sombre du verso des cartes programmes */
+    --noir:#0A0C10; --noir2:#07090D; --vtxt:rgba(255,255,255,.74); --vmut:rgba(255,255,255,.55);
+    --vmut2:rgba(255,255,255,.32); --vline:rgba(255,255,255,.12);
+    /* JETONS SEMANTIQUES. Un composant ne doit plus jamais connaitre sa couleur
+       de fond : il lit ces variables, et c'est la SECTION qui les redefinit.
+       .theme-dark se pose sur une section, jamais sur <html> ni <body> : la
+       page alterne clair, sombre, clair, un theme global serait faux partout. */
+    --background:var(--bg);
+    --foreground:var(--ink);
+    --muted-foreground:var(--mut);
+    --border:var(--line);
+    --accent:var(--acc);
+    --ring:var(--acc);
+
+    /* DEUX REGIMES DE VITESSE. Les scenes racontent, l'interface repond.
+       Melanger les deux donne une impression de lourdeur : un bouton a 500ms
+       se lit comme un retard, pas comme une intention.
+       La sortie est toujours plus rapide que l'entree : on quitte un etat plus
+       vite qu'on ne l'adopte. */
+    --t-in:180ms;
+    --t-out:120ms;
+    --t-scene:600ms;
+    --ease:cubic-bezier(.16,1,.3,1);
+
+    --sh1:0 1px 2px rgba(11,13,15,.05);
+    --sh2:0 2px 6px rgba(11,13,15,.05), 0 18px 40px rgba(11,13,15,.08);
+    --sh3:0 4px 12px rgba(11,13,15,.06), 0 36px 80px rgba(11,13,15,.13);
+    --r:20px;
+    /* Inter porte les titres et le texte courant, donc la quasi-totalite de la
+       page. La mono est reservee aux accents techniques : les surtitres, la
+       ligne de signature du hero et les blocs de chiffres de l'ascension.
+       Chargees depuis Google Fonts, <link> dans le <head>.
+
+       Chivo Mono et pas Space Mono : le zero de Space Mono porte un point
+       central, et cette fonte n'a aucune variante ni fonction OpenType pour
+       l'enlever (ses seules fonctions sont ccmp, dnom, frac, numr). Le zero de
+       Chivo Mono est nu. Chasse 0,600 em contre 0,612, hauteur d'oeil quasi
+       identique : la substitution ne deplace pas la mise en page.
+       Toute mono de remplacement doit etre verifiee sur ce point : la plupart
+       marquent leur zero d'un point ou d'une barre, c'est leur usage d'origine. */
+    --font-display:'Inter',sans-serif;
+    --font-mono:'Chivo Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  /* La page ne doit jamais deriver lateralement. Le telephone attend son entree a
+     300px hors cadre et un element en visibility:hidden occupe toujours sa place :
+     le document faisait ~500px de plus que le viewport. overflow-x:hidden sur le
+     seul body est ignore par Safari iOS ; clip verrouille l'axe sans creer de
+     conteneur de defilement, donc sans casser position:sticky ni le scroll fluide. */
+  html{scroll-behavior:smooth;overflow-x:clip;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-display);
+    font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased;
+    width:100%;overflow-x:clip;}
+  @supports not (overflow:clip){html,body{overflow-x:hidden;}}
+  /* Grain fixe au-dessus de tout, 4 %. Le brief disait « pas de grain » :
+     regle levee a la demande. pointer-events:none, il n'intercepte rien. */
+  body::after{content:"";position:fixed;inset:0;z-index:600;pointer-events:none;opacity:.04;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size:180px 180px;}
+  /* Pose SUR UNE SECTION. Tout ce qu'elle contient herite, sans une seule
+     condition dans les composants. */
+  .theme-dark{
+    --background:var(--noir2);
+    --foreground:#fff;
+    --muted-foreground:rgba(255,255,255,.55);
+    --border:rgba(255,255,255,.14);
+    --accent:#2D6CF6;
+    --ring:#fff;
+  }
+
+  /* ANNEAU DE FOCUS, partout, et sur :focus-visible seulement : sur :focus il
+     apparaitrait aussi a la souris, ce qui n'apprend rien a personne. */
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible,
+  summary:focus-visible,input:focus-visible,select:focus-visible{
+    outline:2px solid var(--ring);outline-offset:2px;border-radius:2px;}
+
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--ink);color:#fff;}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 40px;}
+  /* Tous les titres passent par la display, y compris ceux qui n'ont pas .disp
+     (cartes, points de la methode). Selecteur a faible specificite : les regles
+     nommees plus bas gardent la main sur le poids et la taille. */
+  h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;}
+  .disp{font-family:var(--font-display);font-weight:800;
+    letter-spacing:-.01em;line-height:.9;text-transform:uppercase;text-wrap:balance;}
+  /* Titre coupe en lignes explicites : la coupure est forcee, plus d'orphelin.
+     line-height 1.02 et padding-block .08em pour que l'accent du A majuscule ait
+     sa place ; la marge negative annule le padding, la mise en page ne bouge pas.
+     C'est aussi ce qui permet le masque sans rogner l'accent : la boite de
+     rognage deborde de .08em vers le haut. */
+  .disp.lignes{line-height:1.04;}
+  .disp.lignes .ln{display:block;overflow:hidden;padding-block:.05em;margin-block:-.05em;}
+  .disp.lignes .ln>i{display:block;font-style:normal;transform:translateY(120%);
+    transition:transform .6s cubic-bezier(.16,1,.3,1);}
+  [data-r].in .disp.lignes .ln>i{transform:none;}
+  [data-r].in .disp.lignes .ln:nth-child(2)>i{transition-delay:.09s;}
+  .acc{color:var(--acc);}
+  /* REVELATION AU SCROLL */
+  /* Course allongee de 18 a 22px et duree de .9 a 1,15s : plus le deplacement est
+     court et rapide, plus l'oeil percoit un declic plutot qu'une arrivee. */
+  [data-r]{opacity:0;transform:translateY(22px);
+    transition:opacity 1.15s cubic-bezier(.16,.8,.24,1),transform 1.15s cubic-bezier(.16,.8,.24,1);}
+  [data-r].in{opacity:1;transform:none;}
+  /* Une grille de six cartes qui apparait d'un bloc se lit comme un rideau qui
+     tombe. Avec data-stagger le conteneur ne bouge plus, ce sont ses enfants qui
+     entrent l'un apres l'autre. Specificite (0,2,0) : elle passe devant la regle
+     generale ci-dessus sans !important. */
+  [data-r][data-stagger]{opacity:1;transform:none;transition:none;}
+  [data-r][data-stagger]>*{opacity:0;transform:translateY(22px);
+    transition:opacity 1.05s cubic-bezier(.16,.8,.24,1),transform 1.05s cubic-bezier(.16,.8,.24,1);}
+  [data-r][data-stagger].in>*{opacity:1;transform:none;}
+  /* Cascade des 4 panneaux : 60ms, 16px, 600ms.
+     L'opacite est partagee par deux logiques qui se contredisaient : la
+     revelation la voulait a 1 sur tous les enfants, l'etat actif la veut a 0,34
+     sur les inactifs. La revelation s'arrete donc a 0,34, et seul le panneau
+     actif remonte a 1. Sa specificite (0,5,0) passe devant celle de la
+     revelation (0,4,0), sans !important. */
+  .feats[data-r][data-stagger]>*{opacity:0;transform:translateY(16px);
+    transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1);}
+  /* Une fois la revelation faite, le passage actif/inactif est une reponse au
+     doigt : il repasse sous 200ms. La revelation elle-meme reste une scene. */
+  .feats[data-r][data-stagger].in>*{opacity:.34;transform:none;
+    transition:opacity var(--t-in) var(--ease),transform var(--t-in) var(--ease);}
+  .feats[data-r][data-stagger].in>[data-active="true"]{opacity:1;}
+  .feats[data-r][data-stagger]>*:nth-child(2){transition-delay:.06s;}
+  .feats[data-r][data-stagger]>*:nth-child(3){transition-delay:.12s;}
+  .feats[data-r][data-stagger]>*:nth-child(4){transition-delay:.18s;}
+  /* une fois la cascade jouee, les delais ne doivent plus retarder l'atenuation */
+  .feats[data-r][data-stagger].in>*{transition-delay:0s;}
+  .feats .feat:active{transform:scale(.985);}
+  [data-r][data-stagger]>*:nth-child(2){transition-delay:.09s;}
+  [data-r][data-stagger]>*:nth-child(3){transition-delay:.18s;}
+  [data-r][data-stagger]>*:nth-child(4){transition-delay:.27s;}
+  [data-r][data-stagger]>*:nth-child(5){transition-delay:.36s;}
+  [data-r][data-stagger]>*:nth-child(6){transition-delay:.45s;}
+
+  .btn{display:inline-flex;align-items:center;gap:11px;background:var(--acc);color:#fff;
+    font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.005em;
+    padding:17px 32px;border-radius:999px;min-height:44px;
+    transition:background var(--t-in) var(--ease),box-shadow var(--t-in) var(--ease),transform var(--t-out) var(--ease);
+    box-shadow:0 1px 2px rgba(11,13,15,.06), 0 8px 18px rgba(11,13,15,.10);}
+  .btn:hover{background:var(--acc-d);box-shadow:0 2px 6px rgba(11,13,15,.06), 0 12px 26px rgba(11,13,15,.14);transform:translateY(-1px);}
+  .btn span{display:inline-block;transition:transform var(--t-in) var(--ease);}
+  .btn:hover span,.btn:active span{transform:translateX(4px);}
+  .btn:active{transform:scale(.985);}
+  .btn:active{transform:scale(.985);}
+  .btn:hover span,.btn:active span{transform:translateX(4px);}
+  .btn:focus-visible{outline:2px solid var(--ring);outline-offset:3px;}
+  .btn:disabled,.btn[aria-disabled="true"],.btn[data-loading="true"]{
+    opacity:.55;cursor:not-allowed;pointer-events:none;}
+  /* etat de chargement : le libelle cede la place a un indicateur et le bouton
+     cesse d'accepter les clics. C'est le seul moyen de bloquer un double achat
+     sans desactiver le bouton avant meme qu'on ait clique. */
+  .btn[data-loading="true"]{position:relative;color:transparent;}
+  .btn[data-loading="true"] span{opacity:0;}
+  .btn[data-loading="true"]::after{content:"";position:absolute;inset:0;margin:auto;
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:tourne .7s linear infinite;}
+  @keyframes tourne{to{transform:rotate(360deg);}}
+  .btn.sm{padding:12px 22px;font-size:12px;}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none;}
+  .btn.ghost:hover{background:var(--s1);border-color:var(--ink);transform:translateY(-1px);}
+
+  /* BASCULE DE LANGUE
+     Elle vit dans la ligne de credits du hero, pas dans une barre a elle : la
+     barre volait environ 80px avant que la page commence. Ni pilule, ni fond,
+     ni sticky, ni fixed. La langue active est en NOIR et non en bleu : le bleu
+     ne sert plus qu'au bouton primaire. */
+  .lang{display:flex;align-items:baseline;gap:8px;}
+  .lang button{position:relative;border:0;background:none;cursor:pointer;padding:0;
+    font-family:var(--font-mono);font-size:12px;font-weight:700;line-height:1.6;
+    letter-spacing:.12em;color:var(--muted-foreground);
+    transition:color var(--t-in) var(--ease);}
+  .lang button[data-state="active"]{color:var(--foreground);}
+  /* Indicateur glissant. Sa position et sa largeur sont calculees en JS a
+     partir du bouton actif, jamais codees en dur : les libelles peuvent
+     changer de longueur d'une langue a l'autre. */
+  .lang{position:relative;}
+  .langind{position:absolute;left:0;bottom:-5px;height:1px;width:0;
+    background:var(--foreground);pointer-events:none;
+    transform:translateX(var(--x,0));
+    transition:transform var(--t-in) var(--ease),width var(--t-in) var(--ease);}
+  .lang .sep{font-family:var(--font-mono);font-size:12px;line-height:1.6;color:var(--line2);}
+  .lang button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+  /* zone de tap de 44px sans deplacer la ligne de base : la boite grandit vers
+     le haut et vers le bas a parts egales */
+  .lang button::after{content:"";position:absolute;inset:-13px -10px;}
+
+  /* JAUGE DE PROGRESSION */
+  /* Un seul filet d'accent, 2px, qui n'apparait qu'une fois le hero passe :
+     avant, il n'apprend rien et vient encombrer le haut de page. */
+  .barre{position:fixed;top:0;left:0;z-index:500;width:100%;height:2px;
+    background:var(--acc);transform:scaleX(0);transform-origin:0 50%;
+    opacity:0;transition:opacity .5s;pointer-events:none;}
+  .barre.on{opacity:1;}
+
+  /* HERO */
+  /* HERO
+     La photo n'est plus une bande sous le texte : c'est le FOND du hero, un
+     <img> plein cadre derriere le contenu, choisi plutot qu'un background-image
+     pour qu'il compte comme LCP et accepte fetchpriority.
+
+     isolation:isolate n'est pas decoratif : sans contexte d'empilement sur
+     .hero, un enfant en z-index negatif passe DERRIERE le fond du parent, donc
+     derriere le placeholder, et l'image disparait. */
+  /* PISTE DU HERO. Le hero colle pendant 90svh (190 - 100) : c'est la course
+     du volet. Aucun ancetre ne doit porter transform, overflow:hidden, filter,
+     backdrop-filter ni contain, sinon le collant ne colle pas. */
+  /* 200svh : la sequence apres le hero passe de 422 a 844 px de defilement,
+     soit deux fois plus lente. La montee du volet, elle, garde sa vitesse en
+     pixels : c'est le TEMPS D'ARRET sur le titre qui manquait, pas la duree du
+     volet. Voir les phases dans main.js. */
+  .heropiste{position:relative;z-index:1;height:200svh;}
+  .hero{position:sticky;top:0;isolation:isolate;overflow:hidden;
+    background:#82918A;                      /* teinte moyenne de la photo */
+    height:100svh;
+    padding:56px 0 calc(env(safe-area-inset-bottom) + 24px);
+    display:flex;flex-direction:column;}
+  .hero>.wrap{position:relative;z-index:2;flex:1;width:100%;
+    display:flex;flex-direction:column;}
+
+  /* inset:-32px et non 0 : la parallaxe de 26px translate l'image, et sur une
+     boite exactement a inset:0 elle decouvrirait un bord. Le rab de 32px de
+     chaque cote reste superieur a la course. */
+  /* DEUX COUCHES DE LA MEME PHOTO, une seule requete reseau.
+     Le recadrage en cover etait le probleme : sur un viewport haut il zoome et
+     sacrifie soit le sujet, soit la crete. Ici la couche floue porte la
+     PRESENCE de la photo derriere le texte, la couche nette porte le CADRE
+     complet, non recadre. */
+
+  /* couche de fond : aucune lisibilite a porter. Le scale compense le flou,
+     qui sans lui laisserait des bords transparents sur les quatre cotes. */
+  /* --hdy et --hdz sont ecrits image par image par le pilote de scroll : la
+     derive du hero n'est PAS une transition CSS, elle suit la position. Si le
+     doigt s'arrete au milieu, l'image reste au milieu. */
+  .hero .hfond{position:absolute;inset:0;z-index:-3;
+    width:100%;height:100%;object-fit:cover;object-position:center top;
+    filter:blur(22px) saturate(.9);
+    transform:translateY(var(--hdy,0)) scale(calc(1.12 * var(--hdz,1)));}
+
+  /* couche principale : AUCUN object-fit, aucun recadrage. Sa hauteur a
+     l'ecran est donc imposee par sa largeur, la crete et le sujet restent
+     tous les deux dans l'image. Le masque fond son bord haut dans la couche
+     floue au lieu de le couper net. */
+  .hero .hbg{position:absolute;left:0;right:0;bottom:0;z-index:-2;
+    width:100%;height:auto;aspect-ratio:4/5;
+    filter:saturate(.92);
+    transform:translateY(var(--hdy,0)) scale(calc(1.08 * var(--hdz,1)));
+    transform-origin:bottom center;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 130px);
+    mask-image:linear-gradient(180deg,transparent 0,#000 130px);}
+  @media(min-width:768px){
+    .hero .hbg{aspect-ratio:12/7;}
+  }
+
+  /* Le blanc du hero est produit par CE calque, il n'y a plus de fond blanc uni.
+     Degrade vertical pour la lisibilite, plus un horizontal leger qui protege
+     la colonne de texte si le ciel remonte. Aucune limite nette. */
+  /* Le voile HORIZONTAL a ete supprime, pas seulement reduit : mesure faite,
+     le texte encre reste a 15,5:1 au pire sans lui, tres au-dessus des 7:1
+     demandes. Il ne pouvait donc que laver le sujet, qui remonte maintenant
+     dans le cadre. Ne pas le remettre sans remesurer. */
+  .hero .voile{position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:
+      linear-gradient(180deg,
+        #FBFCFD 0%,
+        #FBFCFD 30%,
+        rgba(251,252,253,.72) 42%,
+        rgba(251,252,253,.34) 52%,
+        rgba(251,252,253,0) 62%);}
+
+  /* AUCUN fondu, aucun masque : ce n'est jamais le bord de l'image qui bouge,
+     c'est le bord du VOLET qui avance. Le hero s'assombrit en reculant. */
+  .hero .hombre{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:#0B0D0F;opacity:var(--hdark,0);}
+
+  /* VOLET INVERSE : panneau clair revele du bas vers le haut par clip-path.
+     Il PORTE le titre de la section suivante, il ne le duplique pas : un second
+     exemplaire dans le flux se verrait partir puis revenir 100svh plus loin. */
+  .heropiste.actif .hvolet{will-change:clip-path;}
+  .heropiste.actif .hfond,.heropiste.actif .hbg{will-change:transform;}
+  /* PLEIN CADRE, contenu en haut. Le volet doit couvrir tout l'ecran a la fin
+     de sa course, sinon le hero reste visible au-dessus de lui et l'etat
+     moitie hero moitie panneau devient permanent, ce qui se lit comme un
+     blocage. Ce qui evite l'ecran gris n'est pas sa taille, c'est la vitesse a
+     laquelle la photo du parcours vient le remplacer par le bas. */
+  .hvolet{position:absolute;inset:0;z-index:4;background:#F4F6F8;
+    padding:88px 0 56px;
+    clip-path:inset(var(--hvol,100%) 0 0 0);}
+  /* LE BLOC DE TEXTE ARRIVE EN UN SEUL MORCEAU, apres le rideau.
+     Le rideau monte par le bas : il decouvrirait donc les annees, puis le
+     paragraphe, puis le titre. Le paragraphe serait affiche SEUL alors que son
+     « y » renvoie a « au toit du monde ». Le bloc est donc masque pendant toute
+     la montee et parait d'un coup une fois le rideau passe.
+     Conditionne a .ready, posee par le JS : sans script le texte reste visible,
+     jamais d'etat par defaut invisible. */
+  .heropiste.ready .hvolet .wrap{opacity:var(--hvtx,0);
+    transform:translateY(calc(14px * (1 - var(--hvtx,0))));}
+
+
+  .hcont{max-width:640px;}
+
+  /* ligne de credibilite : sortie du paragraphe, ou elle etait en gras au milieu
+     d'une phrase. Filet noir de 22px, aligne sur le milieu de la premiere ligne. */
+  /* L'Everest est l'accroche, plus une legende. Premiere phrase en encre :
+     c'est le fait. Seconde en gris : elle fait le pont vers le bouton et ne
+     doit pas peser autant. Une seule mention de l'Everest dans tout le hero. */
+  .hero .accroche{font-family:var(--font-display);font-size:20px;font-weight:500;
+    line-height:1.4;max-width:30ch;margin:30px 0 0;color:var(--ink2);}
+  .hero .accroche b{font-weight:500;color:var(--ink);}
+  /* mise en evidence par la graisse : le bleu reste au titre et au bouton */
+  .hero .accroche em{font-style:normal;font-weight:700;color:var(--ink);}
+  .hero .accroche span{color:var(--ink2);}
+
+
+  .hero h1{font-size:clamp(52px,15.5vw,78px);line-height:.88;letter-spacing:-.035em;}
+  /* THE n'est plus une ligne autonome : il se pose sur la ligne de base de HYBRID */
+  /* sur sa propre ligne au-dessus de HYBRID : pose sur la ligne de base il
+     flottait a gauche de METHOD comme un mot perdu */
+  .hero h1 .the{display:block;font-family:var(--font-mono);font-weight:700;font-size:11px;
+    letter-spacing:.34em;text-transform:uppercase;color:var(--mut);
+    line-height:1;margin-bottom:14px;}
+
+  /* ligne de credits : signature a gauche, langues a droite, meme ligne de base,
+     hairline pleine largeur au-dessus. Le toggle n'a plus de barre a lui. */
+  /* Plus aucun filet dans le hero : ni au-dessus de la signature, ni avant le
+     CTA. La signature est posee juste sous METHOD et reprend exactement le
+     traitement du THE au-dessus : meme fonte, meme corps, meme couleur. */
+  .hero .sig{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    margin-top:16px;}
+  .hero .by{font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.6;
+    letter-spacing:.34em;text-transform:uppercase;color:var(--mut);margin:0;}
+  .hero .by b{font-weight:700;color:inherit;}
+
+
+  /* un seul bouton plein, le second devient un lien souligne d'une hairline */
+  .hcta{display:flex;flex-direction:column;align-items:flex-start;gap:20px;margin-top:30px;}
+  /* padding vertical pour atteindre 44px de zone de tap sans deplacer le
+     souligne, qui reste colle au texte */
+  .hero .lien{position:relative;display:inline-block;font-family:var(--font-display);
+    font-size:13.5px;font-weight:700;color:var(--foreground);
+    border-bottom:1px solid var(--line2);padding-bottom:3px;}
+  .hero .lien::after{content:"";position:absolute;inset:-14px -6px;}
+  .hero .lien{transition:border-color var(--t-in) var(--ease);}
+  .hero .lien:hover{border-bottom-color:var(--foreground);}
+  .hero .lien:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+
+  /* La VSL a ete SORTIE du hero : son rectangle couvrait la moitie droite de
+     la photo, pile sur la ligne de crete. Le balisage a ete retire de
+     <header>, les regles .vsl et .vsl.pip restent en place pour qu'un simple
+     collage suffise a le remettre ailleurs. */
+
+  /* REVELATION A L'OUVERTURE
+     Rien n'est declare hors de .ready : au montage le hero n'a aucune
+     transition, donc le premier rendu ne peut rien animer. La classe arrive au
+     second requestAnimationFrame et declenche la cascade. */
+  .hero .hcont>*{opacity:0;transform:translateY(18px);}
+  .hero.ready .hcont>*{opacity:1;transform:none;
+    transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);}
+  .hero.ready .hcont>*:nth-child(2){transition-delay:.08s;}
+  .hero.ready .hcont>*:nth-child(3){transition-delay:.16s;}
+  .hero.ready .hcont>*:nth-child(4){transition-delay:.24s;}
+  .hero.ready .hcont>*:nth-child(5){transition-delay:.32s;}
+
+  /* VSL */
+  .vslslot{position:relative;height:min(62vh,560px);aspect-ratio:9/16;width:auto;margin:0 auto;}
+  .vsl{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--s3);cursor:pointer;
+    border:1px solid rgba(255,255,255,.7);box-shadow:var(--sh3);
+    transition:width .5s cubic-bezier(.16,.8,.24,1),height .5s cubic-bezier(.16,.8,.24,1),
+      border-radius .5s,top .5s cubic-bezier(.16,.8,.24,1),right .5s cubic-bezier(.16,.8,.24,1);}
+  .vsl video{width:100%;height:100%;object-fit:cover;display:block;background:var(--s3);}
+  /* descendue sous la bascule de langue, qui occupe le meme coin */
+  .vsl.pip{position:fixed;inset:auto;top:24px;right:24px;width:150px;height:267px;border-radius:12px;z-index:300;
+    box-shadow:var(--sh3);}
+  .sound{position:absolute;left:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:9px;
+    background:#fff;border:1px solid rgba(11,13,15,.08);
+    color:var(--ink);padding:9px 15px 9px 12px;border-radius:999px;font-family:var(--font-display);
+    font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:.28s;
+    box-shadow:var(--sh1);}
+  .vsl:hover .sound{background:var(--ink);color:#fff;border-color:var(--ink);}
+  /* encre et non accent : dans le hero le bleu ne sert plus qu'au bouton primaire */
+  .sound .ic{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+  .vsl:hover .sound .ic{background:#fff;}
+  .vsl.on .sound{display:none;}
+  .pipx{display:none;position:absolute;top:7px;right:7px;z-index:4;width:23px;height:23px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.9);color:var(--ink);font-size:14px;line-height:1;cursor:pointer;box-shadow:var(--sh1);}
+  .vsl.pip .pipx{display:block;}
+  .vsl.pip .sound{left:7px;bottom:7px;padding:6px 10px;font-size:8.5px;}
+
+  /* SECTION */
+  section{position:relative;padding:112px 0;}
+  .shead{margin-bottom:56px;}
+  /* Les titres derivent un peu plus lentement que la page : le passage d'une
+     section a l'autre garde du mouvement au lieu de defiler en bloc fige. */
+  .shead h2{font-size:clamp(32px,4.6vw,66px);translate:0 var(--py,0);}
+  .shead p{color:var(--ink2);font-size:17px;line-height:1.5;max-width:34ch;margin-top:24px;}
+
+  /* METHODE */
+  /* Le fond teinte ne commence plus net. Il monte sur 130px et redescend sur
+     autant : sans filet ni arete, la limite entre deux sections ne se voit plus. */
+  /* fond gris froid uni : le degrade de raccord a ete retire a la demande */
+  .prod{background:#F4F6F8;}
+  /* min-width:0 sur les colonnes : un element de grille a min-width:auto par
+     defaut et refuse de se reduire sous la taille de son contenu. La piste des
+     4 points, large de 2600px, faisait donc deborder la colonne de la fenetre,
+     et overflow-x:clip rognait le texte au lieu de le laisser defiler. */
+  .pgrid{display:grid;grid-template-columns:1.02fr .98fr;gap:72px;align-items:start;}
+  .pgrid>*{min-width:0;}
+  /* la liste est plus haute que l'objet : le telephone suit la lecture */
+  /* PLUS de sticky sur la colonne : c'est .stage qui colle desormais, dans son
+     enveloppe de 300svh. Deux collants imbriques ne fonctionnent pas, le second
+     est borne par le premier. */
+  .feat{position:relative;border-top:1px solid var(--line);padding:26px 0;}
+  /* Repere d'actif sur le filet du haut, meme grammaire que le filet bleu
+     vertical du carrousel mobile. */
+  .feat::before{content:"";position:absolute;left:0;top:-1px;width:0;height:1px;
+    background:var(--acc);transition:width var(--t-in) var(--ease);}
+  .feat[data-active="true"]::before{width:44px;}
+  /* Sur mobile un seul panneau est a l'ecran, .34 sur les autres ne coute rien.
+     Sur desktop les quatre sont visibles ensemble et #4A5158 a 34 % sur le gris
+     de la page donne 1,73:1, illisible. A 62 % on est a 2,97:1 : la hierarchie
+     reste nette et le texte se lit encore. Mesure. */
+  @media(min-width:1025px){
+    .feats[data-r][data-stagger].in>*{opacity:.62;}
+    .feats[data-r][data-stagger].in>[data-active="true"]{opacity:1;}
+  }
+  .feat:last-child{border-bottom:1px solid var(--line);}
+  /* Le numero est un surtitre, plus une colonne : le titre et le corps
+     recuperent toute la largeur. En gris et non en bleu, l'accent est reserve
+     au mot du titre et au bouton primaire. */
+  .feat h4{font-family:var(--font-display);font-weight:600;font-size:20px;
+    letter-spacing:-.015em;line-height:1.25;}
+  /* #4A5158 donne 8,05:1 sur blanc, la ou #5C636B plafonnait a 6,08:1 */
+  .feat p{color:#4A5158;font-size:15px;line-height:1.62;margin-top:10px;max-width:38ch;}
+  .pcta{margin-top:36px;}
+  .carounav{display:none;}
+
+  /* TELEPHONE 3D */
+  /* Il arrive par la droite et finit son demi-tour ecran face au lecteur. La
+     glissade est une translation CSS, la rotation un mouvement de camera pilote
+     dans le module de index.html : un rotateY CSS ferait pivoter le canevas et
+     non le modele.
+     AUCUN etat par defaut invisible. Sans classe .in le telephone est a sa place
+     et l'attribut camera-orbit le montre deja ecran de face : si l'observateur
+     ou le script echouent, on perd l'animation, jamais l'objet. Une version
+     precedente le masquait par defaut et le laissait invisible. */
+  /* ENVELOPPE DE DEFILEMENT.
+     Quatre captures ont besoin de hauteur : sans elle tout defile en une
+     fraction de seconde. 300svh donne un quart d'ecran par capture.
+     AUCUN ancetre de .stage ne doit porter transform, overflow:hidden, filter
+     ou contain : c'est la cause numero un des collants qui ne collent pas.
+     Verifie sur toute la chaine jusqu'a <html>. */
+  /* PLUS DE CONTENEUR DE HAUTEUR MULTIPLE NI DE COLLANT : le defilement
+     vertical traverse la section sans etre retenu. Les ecrans ne changent
+     qu'au balayage horizontal. min-height et non height : la scene doit
+     pouvoir grandir si telephone, legendes et barre ne tiennent pas. */
+  .stage{position:relative;min-height:100svh;--w:296px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:16px 0;}
+  #phone3d{--fly:clamp(300px,30vw,520px);
+    display:block;flex:0 0 auto;width:var(--w);height:calc(var(--w)*2.0405);
+    margin:0 auto;background:transparent;--poster-color:transparent;}
+  .stage.in #phone3d{animation:entree 1.9s cubic-bezier(.36,.02,.2,1) .08s both;}
+  @keyframes entree{
+    from{transform:translate3d(var(--fly),0,0);}
+    to  {transform:none;}
+  }
+  #phone3d::part(default-progress-bar){display:none;}
+
+  /* Le modele n'apparait qu'au moment ou la rotation demarre : ni l'ecran
+     d'origine du modele au chargement, ni le dos fige quand la section entre a
+     moitie. .pilote est posee PAR LE MODULE : si le script ne s'execute pas,
+     le telephone reste visible. Aucun etat par defaut invisible. */
+  .stage.pilote model-viewer{opacity:0;
+    transition:opacity 240ms cubic-bezier(.16,1,.3,1);}
+  .stage.pilote.pret.visible model-viewer{opacity:1;}
+
+  /* LEGENDES : quatre blocs empiles en absolu, donc la hauteur ne bouge pas
+     quand le texte change. Affichees par [data-screen], sans une ligne de JS
+     de plus. C'est de l'interface : sous 200ms. */
+  .caps{position:relative;width:min(100%,34ch);min-height:88px;padding:0 24px;}
+  /* .caps .cap et NON .cap : `.cap` est aussi le bloc titre pose sur la photo
+     des cartes de profil. Un selecteur nu leur collait opacity:0 et faisait
+     disparaitre les quatre titres, .card .im .cap ne declarant pas d'opacite. */
+  .caps .cap{position:absolute;left:24px;right:24px;top:0;
+    opacity:0;transform:translateY(12px);
+    transition:opacity var(--t-in) var(--ease),transform var(--t-in) var(--ease);}
+  .caps .cap b{display:block;font-family:var(--font-display);font-weight:700;
+    font-size:16px;line-height:1.3;color:var(--foreground);}
+  .caps .cap span{display:block;margin-top:7px;font-size:14px;line-height:1.5;
+    color:var(--ink2);}
+  [data-screen="0"] .caps .cap-0,
+  [data-screen="1"] .caps .cap-1,
+  [data-screen="2"] .caps .cap-2,
+  [data-screen="3"] .caps .cap-3{opacity:1;transform:none;}
+
+  /* BARRE DE PROGRESSION : QUATRE SEGMENTS, jamais un trait plein.
+     Un trait qui se remplit sur toute la largeur se lit comme un chargement de
+     navigateur : il ne dit pas combien de blocs il reste. La largeur est calee
+     sur le telephone, pas sur l'ecran.
+     --f (0 a 1) et data-etat sont ecrits par le JS, un segment a la fois. */
+  .segs{display:flex;align-items:center;gap:6px;width:min(56vw,220px);}
+  /* `> *` et non `i` : la barre du telephone est faite de <button>, les autres
+     de <i>. Une seule construction pour les deux. */
+  .segs>*{position:relative;flex:1;height:1px;border-radius:1px;padding:0;border:0;
+    appearance:none;-webkit-appearance:none;
+    background:var(--seg-vide,var(--line));
+    transition:height var(--t-in) var(--ease);}
+  .segs>*::after{content:"";position:absolute;left:0;top:0;bottom:0;border-radius:1px;
+    width:calc(var(--f,0) * 100%);background:var(--seg-plein,var(--ink));}
+  /* zone de tap de 44px sur les segments cliquables, sans deplacer la ligne */
+  .segs button{cursor:pointer;}
+  .segs button::before{content:"";position:absolute;inset:-22px -3px;}
+  .segs button:focus-visible{outline:2px solid var(--ring);outline-offset:6px;}
+  /* 2px sur l'actif, et margin-block:-.5px pour compenser : sans lui les quatre
+     segments ne sont plus sur la meme ligne. */
+  .segs>*[data-etat="actif"]{height:2px;margin-block:-.5px;}
+  .segs>*[data-etat="actif"]::after{background:var(--seg-actif,var(--acc));}
+
+  .prog{margin:0 auto;}
+
+  /* invite au geste : elle disparait en fondu au premier balayage */
+  .geste{margin:12px 0 0;font-family:var(--font-mono);font-weight:700;font-size:10px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;
+    transition:opacity var(--t-in) var(--ease);}
+  .geste[data-vu="true"]{opacity:0;}
+  @media(hover:hover) and (pointer:fine){
+    #phone3d{cursor:grab;}
+    #phone3d:active{cursor:grabbing;}
+  }
+  /* une invite par mode de saisie : on ne dit pas "balaye" a une souris */
+  .g-souris{display:none;}
+  @media(hover:hover) and (pointer:fine){
+    .g-tactile{display:none;}
+    .g-souris{display:block;}
+  }
+  .stage .shadow{position:absolute;left:50%;bottom:calc(50% - var(--w)*1.02);transform:translateX(-48%);
+    width:calc(var(--w)*1.162);height:calc(var(--w)*.1486);
+    background:
+      radial-gradient(closest-side,rgba(11,13,15,.34),rgba(11,13,15,0)) 52% 24% / 56% 42% no-repeat,
+      radial-gradient(closest-side,rgba(11,13,15,.15),rgba(11,13,15,0)) 43% 64% / 104% 104% no-repeat;
+    filter:blur(6px);opacity:0;transition:opacity 1.2s .5s;}
+  .stage.in .shadow{opacity:1;}
+
+  /* 2x la taille d'origine sur desktop. La colonne de droite ne faisait que
+     533px : la grille est rebalancee pour lui en donner 611, ce qui laisse
+     489px au texte, largement au-dessus des 46ch de la liste.
+     Plafond a 88vh : a taille pleine l'objet fait 1208px de haut et depasserait
+     la fenetre d'un portable. Le decalage collant suit, sinon il n'est plus centre. */
+  @media(min-width:1025px){
+    .pgrid{grid-template-columns:1fr 1.25fr;gap:60px;}
+    .stage{--w:min(560px, calc((88vh - 150px) * .4901));}
+  }
+
+  /* ASCENSION */
+  /* SECTION PARCOURS
+     REGLE ABSOLUE : les photos restent a 100 % d'opacite. Jamais de voile
+     blanc, jamais de texte noir dessus, jamais d'ecran vide en degrade.
+     Les panneaux d'ouverture et de sortie ont ete supprimes : c'etaient deux
+     ecrans entiers sans contenu.
+
+     Tout ce qui bouge est pilote par le scroll, jamais par une duree : si on
+     s'arrete au milieu, le volet reste a mi-hauteur. Les seules transitions
+     CSS de la section sont celles du rail, qui n'est pas scrube. */
+  /* Le fond de section est le GRIS de la page et non le noir : c'est lui
+     qu'on voit sous la premiere photo pendant qu'elle monte. Avec du noir on
+     verrait un panneau sombre avant la photo, exactement ce qu'on cherche a
+     eviter. */
+  /* LES DEUX VOLETS SONT CHAINES. .asc remonte d'exactement 100svh et passe
+     AU-DESSUS de la piste du hero : la scene photo est donc superposee au hero
+     colle, et la premiere photo monte par-dessus le volet clair dans le meme
+     geste. C'est la seule construction ou les trois contraintes tiennent
+     ensemble : le hero disparait entierement, on ne voit jamais d'ecran gris,
+     et le chapitre 1 dispose de tout son creneau tete comprise.
+     Le fond est TRANSPARENT ici et sur la scene : sans ca, la partie non encore
+     revelee de la scene recouvrirait le volet en aplat gris. */
+  .asc{position:relative;z-index:2;margin-top:-100svh;background:transparent;padding:0;}
+
+  /* LA MICRO-SECTION EST DEVENUE LE VOLET DU HERO (.hvolet). Elle joue le meme
+     role, faire le pont pour qu'aucune image ne touche une autre image, mais
+     elle est maintenant revelee au scroll au lieu d'etre posee dans le flux. */
+  .asckick{font-family:var(--font-mono);font-weight:700;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--mut);
+    padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:24px;}
+  /* 7,8vw et non 8,4 : a 8,4 la micro-section atteignait 40,2 % de la hauteur
+     d'ecran sur un 430x844, au-dessus de la limite. Les paddings sont chiffres
+     dans la commande, c'est donc le titre qui cede. */
+  .asctitre{font-size:clamp(30px,7.8vw,58px);line-height:1.04;
+    letter-spacing:-.028em;padding-block:.05em;text-wrap:balance;color:var(--ink);}
+  .asctitre .acc{color:var(--acc);}
+  /* Colle au titre, jamais separe de lui : c'est le « y » qui renvoie a
+     « au toit du monde ». */
+  .ascsub{margin:24px 0 0;font-size:17px;line-height:1.5;max-width:36ch;
+    color:var(--ink2);}
+
+  /* La scene est ENFANT DIRECT de la piste, sans overflow ni transform sur un
+     parent : sur iOS Safari le sticky saute autrement. */
+  /* 500svh : quatre creneaux de chapitre plus un dernier ou la section
+     suivante monte par-dessus la photo de l'Everest. */
+  /* 650svh. Le raccourcissement a 350 allait dans le MAUVAIS SENS : il fallait
+     ralentir, pas accelerer. Meme amplitude, signe oppose, 500 -> 650.
+     LA SORTIE N'EST PAS DIVISIBLE : `.prod` remonte sur exactement une hauteur
+     d'ecran, impose par son `margin-top:-100svh`, lui-meme impose par le fait
+     qu'elle doit atteindre le haut de l'ecran pile quand la scene se decolle.
+     Elle prend donc 100svh quoi qu'il arrive, et les quatre chapitres se
+     partagent le reste.
+     Course = 650 - 100 = 550svh, dont 100 pour la sortie et 450 pour les
+     chapitres, soit 112,5svh chacun contre 80 a l'origine et 37,5 dans la
+     version raccourcie.
+     Plancher a connaitre : sous 350svh de piste la sortie mange plus d'un
+     creneau, `.prod` commence a remonter des le chapitre 3 et recouvre le
+     chapitre 4. Mesure. */
+  .ascpiste{position:relative;height:650svh;}
+  .ascscene{position:sticky;top:0;height:100svh;overflow:hidden;background:transparent;}
+
+  .ascph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    aspect-ratio:4/5;filter:contrast(1.06) saturate(.94);
+    opacity:0;transform-origin:center;}
+  /* le JS ne pose will-change que sur les deux photos concernees par la
+     transition en cours : le poser sur les quatre couterait quatre couches */
+
+
+  .asckick{font-family:var(--font-mono);font-weight:700;font-size:11px;
+    letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.45);
+    margin-bottom:16px;}
+
+  .ascgrad{position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(180deg,transparent 0,rgba(7,9,13,.18) 42%,
+      rgba(7,9,13,.8) 78%,rgba(7,9,13,.95) 100%);}
+
+  .asctx{position:absolute;left:0;right:0;bottom:0;z-index:4;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 34px);}
+  .chtx{position:absolute;left:0;right:0;bottom:0;opacity:0;pointer-events:none;}
+  .chtx.socle{position:relative;}
+  .asc h3{font-size:clamp(26px,6.4vw,42px);color:#fff;}
+  .asc p{color:rgba(255,255,255,.78);font-size:16px;margin-top:16px;
+    max-width:38ch;line-height:1.6;}
+  .chiffre{margin-top:24px;}
+  /* Bleu et non blanc : la section ne contient aucun bouton, l'accent n'entre
+     donc en concurrence avec rien. */
+  .chiffre b{display:block;font-family:var(--font-mono);font-weight:700;
+    font-size:clamp(34px,6.8vw,52px);letter-spacing:-.01em;line-height:1;color:#2D6CF6;}
+  /* enfant DIRECT : le cadran insere des span dans le b */
+  .chiffre>span{display:block;margin-top:10px;font-family:var(--font-mono);
+    font-size:9.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);}
+
+  /* BARRE DE PROGRESSION DE LA SCENE. Le rail vertical, ses points d'altitude
+     et l'odometre de metres ont ete supprimes : un seul indicateur sur tout le
+     site, la meme barre a quatre segments. Aucun chiffre, aucune graduation.
+     Largeur calee sur la colonne de texte et non sur l'ecran. */
+  /* VERTICAL sur cette section seulement : quatre segments empiles au bord
+     droit, 40svh, centres. position:absolute et non sticky : .ascscene est
+     DEJA collante, et deux collants imbriques ne fonctionnent pas, le second
+     etant borne par le premier. Dans une scene epinglee, l'absolu donne
+     exactement le meme rendu. */
+  .ascbarwrap{position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    z-index:5;pointer-events:none;height:40svh;}
+  .ascbar{width:1px;height:100%;}
+
+  /* variante verticale : empilee de haut en bas, et le remplissage descend
+     dans le sens du scroll. */
+  .segs.vert{flex-direction:column;width:1px;gap:6px;}
+  .segs.vert>*{width:1px;height:auto;flex:1;}
+  .segs.vert>*::after{left:0;right:0;top:0;bottom:auto;width:100%;
+    height:calc(var(--f,0) * 100%);}
+  .segs.vert>*[data-etat="actif"]{width:2px;height:auto;margin-block:0;
+    margin-inline:-.5px;}
+  .asc .segs{--seg-vide:rgba(255,255,255,.22);--seg-plein:#fff;--seg-actif:#1B6CF0;}
+
+  /* CHIFFRES A CADRAN */
+  /* Chaque chiffre devient une colonne 0-9 repetee, masquee sur la hauteur d'un
+     caractere. La position est pilotee image par image en JS, pas par une
+     transition : un depassement amorti et une montee graduelle ne s'ecrivent
+     pas avec une courbe de Bezier. Les chiffres sont deja de meme
+     chasse puisque la fonte est monospace : les colonnes ne bougent pas pendant
+     le defilement, ce qui est exactement ce qu'on veut d'un cadran.
+     Hauteur de 1em avec line-height:1 : un chiffre bas de casse n'existe pas et
+     la hauteur de capitale plafonne a ~0,7em, donc rien n'est rogne. */
+  .dial{display:flex;align-items:flex-start;}
+  .dial .fix{white-space:pre;line-height:1;}
+  .dial .reel{display:block;height:1em;overflow:hidden;}
+  .dial .strip{display:block;transform:translateY(0);}
+  .dial .strip>span{display:block;height:1em;line-height:1;}
+  /* le texte reel, double hors ecran : sans lui un lecteur d'ecran annoncerait
+     toute la bande, soit vingt et un chiffres au lieu d'un. */
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap;border:0;}
+  /* Parallaxe : l'image est plus haute que son cadre et coulisse dedans.
+     84px de rab pour 34px de course de chaque cote, donc aucun bord ne se
+     decouvre. `translate` et `scale` sont deux proprietes independantes : le
+     zoom au survol garde sa transition sans lisser la parallaxe, ce qui serait
+     arrive en passant les deux par `transform`. */
+
+  /* PROGRAMMES : la carte se retourne au clic */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .carounav{display:none;}
+
+  /* La hauteur de la carte suit LE RECTO : le verso est en position:absolute,
+     il ne participe pas au dimensionnement. Le verso doit donc tenir dans la
+     hauteur du recto ; s'il deborde, c'est le verso qu'il faut raccourcir. */
+  /* Perspective 2600px et origine posee sur le BANDEAU, pas au centre de la
+     carte. Mesure du probleme : la face arriere devient visible a 90 degres,
+     c'est-a-dire au maximum de foreshortening, et l'ampleur croit avec la
+     distance a l'origine de perspective. Le bandeau etant a 292px au-dessus du
+     centre, il arrivait a 186px de haut au lieu de 120, soit +55%, puis se
+     retractait sur 250ms : c'est le "photo en gros qui retrecit".
+     Mesures a 390px, hauteur max du bandeau pendant la rotation :
+       1200px  origine 50% 50%  ->  186px  (+55%)
+       1200px  origine 50% 60px ->  139px  (+16%)
+       2600px  origine 50% 60px ->  128px  (+7%)   <- retenu
+       none                     ->  120px  (+0%, mais plus aucun relief)
+     60px = le milieu du bandeau, qui fait 120px. Si la hauteur du bandeau
+     change, cette valeur doit suivre. */
+  .card{position:relative;display:grid;perspective:2600px;perspective-origin:50% 60px;
+    cursor:pointer;outline:none;}
+  /* AUCUNE transition n'est declaree hors de .ready. La classe est posee au
+     second requestAnimationFrame apres le montage, donc rien ne peut s'animer
+     au premier rendu : ni la boite de la photo, ni l'ombre, ni la bordure.
+     Ne jamais ecrire transition:all ici, seulement transform et opacity. */
+  .card .in3d{position:relative;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+    will-change:transform;}
+  .card.ready .in3d{transition:transform .5s cubic-bezier(.16,1,.3,1);}
+  .card[data-state="back"] .in3d{transform:rotateY(180deg);}
+  /* les deux prefixes : sans -webkit-, iOS Safari affiche la face arriere en
+     miroir au lieu de la masquer */
+  .card .fc{border-radius:var(--r);overflow:hidden;background:#fff;
+    border:1px solid var(--line);
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;}
+  .card.ready .fc{transition:border-color var(--t-in) var(--ease);}
+  /* translateZ(0) sur les DEUX faces : il ne deplace rien, il force la
+     creation de leur couche composite des le chargement. Sans lui la face
+     arriere n'est rasterisee qu'au moment ou elle se devoile, et WebKit
+     l'affiche d'abord depuis une trame approximative avant de la redessiner
+     nette : c'est la photo qui apparait en gros puis se remet en place. */
+  .card .front{position:relative;display:flex;flex-direction:column;
+    transform:translateZ(0);}
+  .card .back{position:absolute;inset:0;transform:rotateY(180deg) translateZ(0);
+    display:flex;flex-direction:column;background:var(--noir);border-color:var(--noir);}
+  .card:hover .fc{border-color:var(--line2);}
+  .card[data-state="back"]:hover .back{border-color:var(--noir);}
+  .card:focus-visible .fc{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);}
+  .card .back{pointer-events:none;}
+  .card[data-state="back"] .back{pointer-events:auto;}
+  .card[data-state="back"] .front{pointer-events:none;}
+
+  /* L'ombre vit sur un pseudo-element et c'est son OPACITE qui est animee.
+     Animer box-shadow repeint toute la carte a chaque image, en concurrence
+     avec la rotation 3D. Ne pas y revenir. */
+  .card .in3d::after{content:"";position:absolute;inset:0;border-radius:var(--r);
+    box-shadow:var(--sh3);opacity:0;pointer-events:none;z-index:-1;}
+  .card.ready .in3d::after{transition:opacity var(--t-in) var(--ease);}
+  .card:hover .in3d::after{opacity:.5;}
+  .card.turning .in3d::after{animation:lever .5s cubic-bezier(.16,1,.3,1);}
+
+  /* Une carte en rotation est TOUJOURS a opacite pleine. La revelation au
+     scroll fait passer .card de 0 a 1 sur 1,15s ; toute valeur intermediaire
+     aplatit le contexte 3D sur WebKit, et un tap pendant ce laps donne un
+     echange de faces au lieu d'une rotation. Specificite (0,5,0), elle passe
+     devant la revelation (0,4,0) sans !important.
+     transition:none n'est pas optionnel : gagner en specificite ne fait que
+     changer la CIBLE de la transition en cours, la valeur calculee continue
+     d'interpoler. Sans cette ligne l'opacite reste a 0,42 pendant la rotation. */
+  .cards[data-r][data-stagger]>.card[data-state="back"],
+  .cards[data-r][data-stagger]>.card.turning{opacity:1;transform:none;transition:none;}
+  @keyframes lever{0%,100%{opacity:0;}45%{opacity:1;}}
+
+  /* RECTO, clair ---------------------------------------------------------- */
+  .card .im{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--s2);
+    border-radius:var(--r) var(--r) 0 0;}
+  /* AUCUN filter ici. saturate(.85) contrast(1.05) brightness(.95) est CUIT
+     dans les quatre JPEG (voir CLAUDE.md). Un filter sur une image placee dans
+     un sous-arbre en backface-visibility:hidden oblige WebKit a re-rendre la
+     face au moment ou elle se devoile, ce qui produit une photo qui arrive
+     trop grande puis se remet en place. Si les photos sont reexportees, il
+     faut leur reappliquer la colorimetrie, pas remettre ce filter. */
+  .card .im img,.card .bhead img{display:block;width:100%;height:100%;object-fit:cover;
+    object-position:center;
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;}
+  .card .im .cap{position:absolute;left:0;right:0;bottom:0;padding:52px 18px 16px;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 100%);}
+  .card .im .cap h3{color:#fff;}
+  .card .im .cap .r{color:rgba(255,255,255,.86);margin-bottom:5px;}
+  .card .bd{padding:18px 20px 20px;}
+  .card h3{font-family:var(--font-display);font-weight:800;font-size:20px;
+    letter-spacing:-.008em;text-transform:uppercase;line-height:1.1;}
+  .card .r{font-family:var(--font-display);font-size:9.5px;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--acc);}
+  .card p{color:var(--ink2);font-size:14px;line-height:1.6;}
+  .card .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:15px 20px;background:var(--s1);border-top:1px solid var(--line);}
+  .card.ready .go{transition:background var(--t-in) var(--ease);}
+  .card:hover .go{background:var(--s2);}
+  .card .go span{font-family:var(--font-mono);font-size:11px;font-weight:700;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--ink);}
+  .card .go .arr{width:18px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;
+    stroke-linecap:round;stroke-linejoin:round;color:var(--mut);}
+  .card.ready .go .arr{transition:color var(--t-in) var(--ease),transform var(--t-in) var(--ease);}
+  .card:hover .go .arr{color:var(--acc);transform:translateX(3px);}
+
+  /* VERSO, sombre --------------------------------------------------------- */
+  /* Le contraste entre les deux faces est voulu : le retournement doit etre une
+     revelation. Le recto reste clair, tout le verso passe sur --noir. */
+  .card .bhead{position:relative;flex:0 0 120px;height:120px;overflow:hidden;}
+  /* la photo se fond dans le fond sombre au lieu de flotter sur un aplat :
+     le degrade finit exactement sur --noir */
+  .card .bhead::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(10,12,16,.20) 0%,rgba(10,12,16,.62) 52%,var(--noir) 100%);}
+  .card .bhead h3{position:absolute;left:18px;right:18px;bottom:12px;z-index:2;
+    color:#fff;font-size:17px;}
+  /* fleche nue, sans cercle : le rond se lisait comme le bouton precedent de Safari */
+  .card .flipback::after{content:"";position:absolute;inset:-13px -14px;}
+  .card .flipback{position:absolute;left:16px;top:14px;z-index:3;width:20px;height:18px;
+    padding:0;border:0;background:none;color:#fff;cursor:pointer;opacity:.86;
+    display:flex;align-items:center;justify-content:center;}
+  .card.ready .flipback{transition:opacity var(--t-in) var(--ease),transform var(--t-in) var(--ease);}
+  .card .flipback:hover{opacity:1;transform:translateX(-2px);}
+  .card .flipback svg{width:20px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;
+    stroke-linecap:round;stroke-linejoin:round;}
+
+  /* Le surplus est reparti entre les blocs, PAS empile avant le bouton, et
+     chaque intervalle est plafonne a 28px. space-between seul repartit bien
+     mais ne se plafonne pas : rien en CSS ne borne un espace distribue. D'ou
+     quatre entretoises flexibles, plancher 12px et max-height 28px, avec un
+     gap de conteneur a zero pour ne pas compter deux fois. */
+  .card .bbd{padding:12px 16px 14px;display:flex;flex-direction:column;
+    justify-content:flex-start;gap:0;flex:1;min-height:0;}
+  .card .bbd .sp{flex:1 1 12px;max-height:28px;}
+
+  /* fiche technique en grille 2x2 : libelle mono espace au-dessus, valeur en gros */
+  .card .spec{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}
+  .card .spec>div{min-width:0;}
+  .card .spec span{display:block;font-family:var(--font-mono);font-size:11px;
+    letter-spacing:.08em;color:var(--vmut);text-transform:uppercase;}
+  .card .spec b{display:block;margin-top:3px;font-family:var(--font-display);
+    font-weight:600;font-size:17px;line-height:1.2;color:#fff;letter-spacing:-.01em;}
+
+  /* semaine type : sept cellules de hauteur egale, fond eclairci les jours
+     d'entrainement. Marge negative laterale : sur une carte etroite la colonne
+     tombe sous la largeur d'un mot de six lettres, et une grille ne rogne pas,
+     elle laisse deborder. */
+  .card .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 -12px;}
+  .card .wk>div{min-width:0;height:80px;display:flex;flex-direction:column;
+    align-items:center;justify-content:space-between;padding:11px 1px;border-radius:7px;
+    background:rgba(255,255,255,.06);}
+  .card .wk>div.off{background:none;}
+  .card .wk b{font-family:var(--font-mono);font-weight:700;font-size:11px;color:#fff;}
+  .card .wk span{font-size:11px;line-height:1.15;color:var(--vmut);text-align:center;
+    -webkit-hyphens:none;hyphens:none;overflow-wrap:break-word;}
+  .card .wk .off b{color:var(--vmut);}
+  .card .wk .off span{color:var(--vmut2);}
+
+  .card .appr{list-style:none;display:flex;flex-direction:column;gap:18px;}
+  .card .appr li{font-size:12.5px;line-height:1.4;color:var(--vtxt);}
+
+  .card .qual{padding-top:12px;border-top:1px solid var(--vline);
+    display:flex;flex-direction:column;gap:4px;}
+  .card .qual p{font-size:12px;line-height:1.4;}
+  .card .qual .oui{color:#fff;}
+  .card .qual .non{color:var(--vmut);}
+
+  .card .bcta{width:100%;justify-content:center;}
+
+  /* En grille desktop les cartes font 278px, soit MOINS large que dans le
+     carrousel (315 a 380). Le texte du verso y enveloppe davantage et depassait
+     de 25px. La consigne etant ecrite mobile d'abord, le resserrage est confine
+     au-dessus de 1025px. */
+  @media(min-width:1025px){
+    .card .spec b{font-size:16px;}
+    .card .wk>div{height:58px;padding:7px 1px;}
+    .card .appr{gap:12px;}
+    .card .appr li{font-size:12px;line-height:1.38;}
+  }
+
+  /* A 375px l'accroche passe sur quatre lignes a 20px. La consigne est de
+     reduire le corps avant de toucher au texte. */
+  @media(max-width:389px){
+    .hero .accroche{font-size:19px;}
+  }
+
+  /* La section suivante monte PAR-DESSUS la derniere photo avec le meme volet :
+     c'est le scroll reel qui la revele du bas vers le haut pendant que la photo
+     derive. Plus aucun ecran noir residuel entre les deux. */
+  .prod{position:relative;z-index:2;margin-top:-100svh;}
+
+  /* Q&A */
+  /* Fond gris froid uni, le meme que la section methode : les deux blocs se
+     lisent comme une seule respiration entre les programmes et le CTA final.
+     Pas de degrade, pas de conteneur arrondi : les six lignes courent jusqu'a
+     la gouttiere et ce sont les filets qui portent la structure. */
+  .faq{background:#F4F6F8;padding:96px 0 88px;}
+  .faq .shead{margin-bottom:48px;}
+  .faq .shead h2{line-height:1.04;padding-block:.05em;text-wrap:balance;}
+
+  /* filet au-dessus de la premiere ligne, puis un sous chaque question :
+     la derniere ferme la serie sans regle supplementaire */
+  .qa{border-top:1px solid var(--border);}
+  .qa .q{border-bottom:1px solid var(--border);}
+  .qa .qh{width:100%;min-height:56px;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:20px;padding:18px 0;background:none;border:0;
+    cursor:pointer;text-align:left;font-family:var(--font-display);font-weight:500;
+    font-size:17px;line-height:1.35;letter-spacing:-.01em;color:var(--foreground);
+    transition:color var(--t-in) var(--ease),opacity var(--t-out) var(--ease);}
+  .qa .qh>span{max-width:30ch;}
+  .qa .qh:hover{color:var(--acc);}
+  .qa .qh:active{opacity:.7;}
+  .qa .qh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;}
+
+  /* Picto : gris au repos, bleu une fois ouvert, trait de 1px sans graisse.
+     align-items:flex-start le pose en haut du bouton ; la marge le recentre sur
+     la premiere ligne de la question, pas sur le milieu d'un titre de deux lignes.
+     (17px x 1.35 = 22.95px de hauteur de ligne, moins 16px de picto, sur deux) */
+  .qa .qh i{flex:0 0 auto;position:relative;width:16px;height:16px;margin-top:3.475px;
+    transition:transform var(--t-in) var(--ease);}
+  .qa .qh i::before,.qa .qh i::after{content:"";position:absolute;background:var(--muted-foreground);
+    transition:background var(--t-in) var(--ease);}
+  .qa .qh i::before{left:0;right:0;top:7.5px;height:1px;}
+  .qa .qh i::after{top:0;bottom:0;left:7.5px;width:1px;}
+  .qa .qh[aria-expanded="true"] i{transform:rotate(45deg);}
+  .qa .qh[aria-expanded="true"] i::before,
+  .qa .qh[aria-expanded="true"] i::after{background:var(--acc);}
+
+  /* grid-template-rows de 0fr a 1fr : la seule facon d'animer vers une hauteur
+     automatique sans mesurer le contenu en JS */
+  .qa .qp{display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows var(--t-in) var(--ease);}
+  .qa .qp>div{overflow:hidden;}
+  .qa .qp p{color:var(--ink2);font-size:15px;line-height:1.62;max-width:38ch;
+    padding-bottom:24px;transform:translateY(3px);
+    text-align:justify;text-justify:inter-word;
+    -webkit-hyphens:none;hyphens:none;
+    transition:transform var(--t-in) var(--ease);}
+  .qa .q[data-state="open"] .qp{grid-template-rows:1fr;}
+  .qa .q[data-state="open"] .qp p{transform:none;}
+
+  .qmore{margin-top:40px;font-size:15px;line-height:1.62;color:var(--ink2);}
+  .qmore a{color:var(--accent);text-decoration:none;
+    border-bottom:1px solid rgba(27,108,240,.32);transition:border-color var(--t-in) var(--ease);}
+  .qmore a:hover{border-bottom-color:var(--acc);}
+  .qmore a:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:2px;}
+
+  /* Q&A pleine largeur au-dela de 1025px. Les gabarits de 30ch et 38ch servent
+     a tenir la ligne sur mobile, ou la colonne fait deja la largeur utile ; sur
+     grand ecran ils laissaient le texte tasse a gauche sous des filets qui,
+     eux, courent jusqu'aux gouttieres.
+     Ce bloc doit rester APRES .qa .qp p : meme specificite (0,2,1), c'est
+     l'ordre qui tranche. Place plus haut dans le fichier, il ne s'applique pas. */
+  @media(min-width:1025px){
+    .qa .qh>span{max-width:none;}
+    .qa .qp p{max-width:none;}
+  }
+
+  /* CTA FINAL : carte posee sur la page qui se deplie en plein ecran.
+     Le degrade blanc qui adoucissait le raccord a ete retire : ce sont
+     maintenant les coins arrondis et l'echelle qui font la jonction. */
+  /* AUCUNE TRANSITION ENTRE LA Q&A ET LA SECTION FINALE. Trois montages ont
+     ete essayes et refuses : la carte qui se deplie, le rideau sur fond gris
+     (qui ne pouvait decouvrir que du vide, donc un ecran blanc) et le rideau
+     sur la Q&A (qui embarquait par-dessus elle). La section finale est
+     desormais un bloc normal, pose apres la Q&A. Ne pas y remettre de piste
+     collante ni de clip-path sans decision explicite.
+     Le ::before reste : ce n'est pas une transition au scroll mais le
+     traitement de la section, qui fait EMERGER sa photo au lieu de la poser
+     sur une arete. Il part du gris de la Q&A, pas du blanc. */
+  .fin{position:relative;overflow:hidden;}
+  .fin::before{content:"";position:absolute;left:0;right:0;top:0;height:190px;z-index:1;
+    background:linear-gradient(180deg,#F4F6F8,rgba(244,246,248,0));pointer-events:none;}
+  .fin img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;}
+  .fin .v{position:absolute;inset:0;background:rgba(255,255,255,.76);}
+  .fin .c{position:relative;z-index:2;text-align:center;padding:104px 0;}
+  .fin h2{font-size:clamp(34px,5.4vw,78px);}
+  .fin p{color:var(--ink2);font-size:17px;max-width:46ch;margin:22px auto 32px;}
+
+  /* MOBILE : UN BLOC PAR ECRAN */
+  /* `proximity` et surtout pas `mandatory` : mandatory force le calage meme
+     quand on veut seulement survoler la page, et pieger le scroll au doigt est
+     bien pire que de ne pas caler. `scroll-snap-stop` reste a `normal`, donc un
+     geste ample peut sauter plusieurs blocs.
+     Double declaration vh puis svh : svh ignore la barre d'URL mobile, qui sinon
+     fait sauter la hauteur des blocs a chaque apparition. La seconde ligne est
+     simplement ignoree la ou svh n'existe pas. */
+  @media(max-width:1024px){
+    html{scroll-snap-type:y proximity;}
+    /* PISTE DE PANNEAUX
+       Plus de boites : des panneaux separes par un filet vertical de 1px.
+       Le premier colle a la gouttiere gauche, il n'a donc ni filet ni padding
+       gauche, et la piste deborde bord a bord a droite. */
+    .feats{display:flex;align-items:stretch;overflow-x:auto;
+      scroll-snap-type:x mandatory;scroll-padding-left:24px;
+      margin:0 -24px;padding:0 0 0 24px;
+      scrollbar-width:none;}
+    .feats::-webkit-scrollbar{display:none;}
+    .feats .feat{position:relative;flex:0 0 min(78vw,340px);scroll-snap-align:start;
+      border:0;border-left:1px solid var(--line);border-radius:0;background:none;
+      box-shadow:none;padding:0 26px;}
+
+    .feats .feat:first-child{border-left:0;padding-left:0;}
+    /* filet bleu de 22px pose sur la hairline, aligne au haut du titre */
+    .feats .feat[data-active="true"]::before{content:"";position:absolute;left:-1px;top:0;
+      width:1px;height:22px;background:var(--acc);}
+    .feats .feat:first-child::before{content:none;}
+
+    /* barre de progression seule, plus de compteur */
+    .carounav{display:block;margin-top:32px;}
+    .carounav .baro{display:flex;}
+
+
+    /* rythme vertical : 96 / 24 / 48 / 32 / 40 */
+    #prod{padding-top:96px;padding-bottom:calc(env(safe-area-inset-bottom) + 24px);}
+    #prod .shead{margin-bottom:48px;}
+    .pcta{margin-top:40px;}
+  }
+  @media(max-width:620px){
+    /* le calage vertical des cartes a ete retire : la piste est horizontale et
+       porte son propre scroll-snap sur l'axe x. Deux scroll-snap concurrents sur
+       la meme boite pieger le geste au doigt. */
+  }
+
+  @media(max-width:1024px){
+    .pgrid{grid-template-columns:1fr;gap:52px;}
+      /* CARROUSEL DES QUATRE CARTES, meme grammaire que la piste .feats.
+       Largeur min(84vw,380px) : a 375px de fenetre, 84vw = 315, la carte
+       occupe 24..339, le gap de 12 amene la suivante a 351, il reste donc
+       exactement 24px de depassement avant le bord. Le calcul est pose sur la
+       FENETRE, pas sur la boite de contenu de la piste.
+       Le padding vertical n'est pas decoratif : overflow-x:auto force
+       overflow-y:auto, l'ombre des cartes serait rognee sans lui. */
+    /* NE PAS remettre de mask-image ni de filter ICI. Un masque porte par un
+       ANCETRE des cartes fait aplatir le contexte 3D des descendants sur
+       WebKit : la rotation se joue alors a plat et, avec backface-visibility,
+       on ne voit plus qu'un echange de faces. Le fondu de bord est donc rendu
+       par .caroubox::after, en surimpression, hors de la chaine 3D.
+       -webkit-overflow-scrolling:touch a ete retire pour la meme raison : sur
+       iOS il promeut la piste dans sa propre couche et aplatit ce qu'elle
+       contient. Il est sans effet depuis iOS 13. */
+    .cards{display:flex;align-items:stretch;overflow-x:auto;
+      scroll-snap-type:x mandatory;scroll-padding-left:24px;
+      margin:0 -24px;padding:8px 0 8px 24px;gap:12px;
+      scrollbar-width:none;}
+    .caroubox{position:relative;}
+    .caroubox::after{content:"";position:absolute;top:0;bottom:0;right:-24px;width:40px;
+      pointer-events:none;z-index:2;
+      background:linear-gradient(90deg,rgba(255,255,255,0) 0%,var(--bg) 100%);}
+    .cards::-webkit-scrollbar{display:none;}
+    .cards .card{flex:0 0 min(84vw,380px);scroll-snap-align:start;}
+    .carounav{display:block;margin-top:28px;}
+    .carounav .baro{display:flex;}
+
+    .vsl.pip{width:112px;height:199px;top:14px;right:14px;}
+    .wrap{padding:0 24px;}
+    section{padding:76px 0;}
+  }
+  @media(max-width:620px){
+    }
+  @media(prefers-reduced-motion:reduce){
+    /* Ni volet, ni depliage : les deux sections reprennent leur etat final et
+       les pistes perdent leur hauteur, sinon on garderait 90svh de defilement
+       ou rien ne se passe. Le volet n'est PAS montre a son etat final : il
+       masquerait le hero des le chargement, ce qui n'est pas son propos. */
+    .heropiste{height:auto;}
+    .hero{position:relative;height:auto;min-height:100svh;}
+    /* le volet reste, il porte le titre de section : seul le clip-path tombe */
+    .hvolet{clip-path:none;position:relative;inset:auto;}
+    .heropiste.ready .hvolet .wrap{opacity:1;transform:none;}
+    .hombre{display:none;}
+    .asc{margin-top:0;}
+    .segs>*{transition:none;}
+    /* deplacements et mises a l'echelle neutralises, les changements
+       d'opacite restent : ils informent sans bouger. */
+    .btn:active,.feats .feat:active{transform:none;}
+    .btn:hover span,.btn:active span{transform:none;}
+    .card.ready .go .arr{transition:color var(--t-in) linear;}
+    .langind{transition:none;}
+    .qa .qp p{transform:none;}
+    /* plus de sticky, plus de clip-path, plus de scale, plus d'odometre :
+       chaque chapitre en flux normal, photo pleine largeur puis texte */
+    .ascpiste{height:auto;}
+    .ascscene{position:static;height:auto;}
+    .ascph{position:relative;opacity:1;height:auto;aspect-ratio:4/5;
+      transform:none;clip-path:none;}
+    .ascgrad{display:none;}
+    .asctx{position:static;padding:0 0 40px;}
+    .chtx{position:relative;opacity:1;transform:none;padding-top:26px;}
+    .hero .hcont>*{opacity:1;transform:none;}
+    .hero.ready .hcont>*{transition:none;transition-delay:0s;}
+      /* les deplacements tombent, l'opacite reste : elle informe sans bouger */
+    .qa .qh i,.qa .qh i::before,.qa .qh i::after,
+    .qa .qp,.qa .qp p{transition:none;}
+    .qa .qh{transition:color var(--t-in) linear,opacity var(--t-out) linear;}
+    .qa .qp p{transform:none;}
+    /* la rotation d'arrivee et le balancement tombent, le changement d'ecran
+       au scroll RESTE : c'est de l'information, pas de la decoration.
+       Les legendes passent en simple changement d'opacite. */
+    .stage.in #phone3d{animation:none;}
+    .caps .cap{transform:none;transition:opacity var(--t-in) linear;}
+    [data-screen="0"] .caps .cap-0,[data-screen="1"] .caps .cap-1,
+    [data-screen="2"] .caps .cap-2,[data-screen="3"] .caps .cap-3{transform:none;}
+    .prog i{transition:none;}
+    [data-r],[data-r][data-stagger]>*{transition:none;}
+    /* le retournement est remplace par un fondu : pas de rotation du tout */
+    /* .card.ready pour la specificite : les transitions vivent desormais
+       derriere .ready (0,3,0), une regle en .card .in3d (0,2,0) ne les
+       neutraliserait pas. */
+    .card.ready .in3d{transition:none;}
+    .card[data-state="back"] .in3d{transform:none;}
+    .card.turning .in3d::after{animation:none;}
+    .card .fc{backface-visibility:visible;}
+    .card.ready .fc{transition:opacity .2s linear;}
+    .card .back{transform:none;opacity:0;}
+    .card[data-state="back"] .back{opacity:1;}
+    .card[data-state="back"] .front{opacity:0;}
+  }
+
+</style>
+</head>
+<body>
+
+<div class="barre" id="barre" aria-hidden="true"></div>
+
+<!-- 190svh : le hero colle pendant 90svh, le volet clair monte dedans, puis
+     la section suivante le remplace. Aucun ancetre ne porte transform,
+     overflow:hidden, filter, backdrop-filter ni contain : le sticky en depend. -->
+<div class="heropiste" id="heropiste">
+<header class="hero" id="top">
+  <picture>
+    <source media="(max-width:767px)" srcset="assets/img/hero-summit-mob.jpg" width="1504" height="1880">
+    <img class="hfond" src="assets/img/hero-summit.jpg" alt="" width="2400" height="1400"
+         aria-hidden="true" decoding="async">
+  </picture>
+  <picture>
+    <source media="(max-width:767px)" srcset="assets/img/hero-summit-mob.jpg" width="1504" height="1880">
+    <img class="hbg" src="assets/img/hero-summit.jpg" alt="" width="2400" height="1400"
+         fetchpriority="high" decoding="async">
+  </picture>
+  <div class="voile" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="hcont">
+      <h1 class="disp"><span class="the">The</span><span class="acc">Hybrid</span><br>Method</h1>
+
+      <div class="sig">
+        <div class="by">by <b>Xavier Ladouceur</b></div>
+        <div class="lang" id="lang" role="group" aria-label="Langue du site / Site language" data-en-aria="Site language">
+          <button type="button" data-lang="fr" data-state="active" aria-pressed="true">FR</button>
+          <span class="sep" aria-hidden="true">/</span>
+          <i class="langind" aria-hidden="true"></i>
+          <button type="button" data-lang="en" data-state="inactive" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <p class="accroche" data-en="<b>At 23, he became the youngest Quebecer to reach the <em>summit of Everest</em>.</b> <span>Here is how he trained.</span>"><b>À 23 ans, il devenait le plus jeune Québécois au <em>sommet de l'Everest</em>.</b> <span>Voici comment il s'est entraîné.</span></p>
+
+      <div class="hcta">
+        <a href="#prog" class="btn" data-en="Get your plan <span>&rarr;</span>">Obtiens ton plan <span>&rarr;</span></a>
+        <a href="#prod" class="lien" data-en="See the method">Voir la méthode</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- assombrissement du hero pendant qu'il recule -->
+  <div class="hombre" aria-hidden="true"></div>
+
+  <!-- VOLET INVERSE. Il porte le titre de la section suivante, a la meme place
+       et avec la meme typo : quand .asc remonte dessous, le raccord ne se voit
+       pas. aria-hidden car le vrai titre suit dans le flux. -->
+  <div class="hvolet">
+    <div class="wrap">
+      <div class="asckick" data-en="The journey">Le parcours</div>
+      <h2 class="disp asctitre" data-en="From the first kilometre<br><span class=&quot;acc&quot;>to the top of the world</span>">Du premier kilomètre<br><span class="acc">au toit du monde</span></h2>
+      <!-- Le « y » renvoie a « au toit du monde » : ce paragraphe ne peut pas
+           etre eloigne du titre ni affiche seul. Il est dans le meme bloc,
+           revele par le meme volet, et la photo qui monte le recouvre AVANT
+           le titre puisqu'elle monte par le bas. -->
+      <p class="ascsub" data-en="Nobody gets there by accident. What follows is not here to impress you, it is the proof that a well built plan takes you anywhere you decide to go.">Personne ne s'y rend par accident. Ce qui suit n'est pas là pour t'impressionner, c'est la preuve qu'un plan bien construit t'emmène partout où tu décides d'aller.</p>
+    </div>
+  </div>
+</header>
+</div>
+
+<section class="asc theme-dark" id="asc">
+  <!-- LE TITRE DE SECTION VIT DANS LE VOLET DU HERO, pas ici.
+       Deux exemplaires ne peuvent pas se raccorder : le hero colle sur toute la
+       hauteur du viewport, donc la vraie section n'arrive au haut de l'ecran
+       que 100svh apres le decollage. On verrait le titre partir puis revenir. -->
+
+  <div class="ascpiste" id="ascpiste">
+    <div class="ascscene" id="ascscene">
+        <img class="ascph" data-i="0" src="assets/img/asc-01-transformation.jpg" alt="" width="1400" height="1750" fetchpriority="high" decoding="async" style="object-position:center 18%">
+        <img class="ascph" data-i="1" src="assets/img/asc-02-endurance.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:50% 30%">
+        <img class="ascph" data-i="2" src="assets/img/asc-03-altitude.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:46% 34%">
+        <img class="ascph" data-i="3" src="assets/img/asc-04-everest.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:62% 30%">
+      <div class="ascgrad"></div>
+      <div class="asctx">
+          <div class="chtx" data-i="0">
+            <div class="wrap">
+              <h3 class="disp" data-en="It starts with 40 lb to lose">Tout commence avec 40 lb de trop</h3>
+              <p data-en="Before the summits, there is a body you do not own and a décision. No miracle diet. The weight came off by changing one habit at a time.">Avant les sommets, il y a un corps qu'on n'assume pas et une décision. Pas de régime miracle. Le poids est parti en changeant une habitude a la fois.</p>
+              <div class="chiffre">
+                <b data-en="40 lb">40 lb</b>
+                <span data-en="Lost at the start">Perdues au départ</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="1">
+            <div class="wrap">
+              <h3 class="disp" data-en="Ironman. Marathon. Ultras">Ironman. Marathon. Ultras</h3>
+              <p data-en="A 3.8 km swim, 180 km on the bike, a marathon to close. Then the Montréal marathon in 3:27, then five ultramarathons. What holds over those distances is consistency.">3,8 km de nage, 180 km de vélo, un marathon pour finir. Puis le marathon de Montréal en 3:27, puis cinq ultramarathons. Ce qui tient sur ces distances, c'est la régularité.</p>
+              <div class="chiffre">
+                <b data-en="11:28">11:28</b>
+                <span data-en="Ironman Texas">Ironman Texas</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="2">
+            <div class="wrap">
+              <h3 class="disp" data-en="Six summits above 6,000 m">Six sommets de plus de 6 000 m</h3>
+              <p data-en="Kilimanjaro three times, guiding 36 people to the roof of Africa. Ojos del Salado at 21. And Aconcagua solo, 6,961 m, with 80 lb on his back.">Trois fois le Kilimandjaro, où il guide 36 personnes jusqu'au toit de l'Afrique. L'Ojos del Salado à 21 ans. Et l'Aconcagua en solo, 6 961 m, avec 80 lb sur le dos.</p>
+              <div class="chiffre">
+                <b data-en="6">6</b>
+                <span data-en="Summits above 6,000 m">Sommets +6 000 m</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="3">
+            <div class="wrap">
+              <h3 class="disp" data-en="The youngest Quebecer in history">Le plus jeune Québécois de l'histoire</h3>
+              <p data-en="Spring 2026. More than 48 hours in the death zone. On the way down, he takes part in a rescue. The same system, pushed to its limit, scaled to your level.">Printemps 2026. Plus de 48 heures dans la death zone. À la descente, il participe a un sauvetage. Le même système, poussé à son extrême, adapté à ton niveau.</p>
+              <div class="chiffre">
+                <b data-en="8,849 m">8 849 m</b>
+                <span data-en="Everest">Everest</span>
+              </div>
+            </div>
+          </div>
+      </div>
+      <!-- Une seule forme d'indicateur sur tout le site. Le rail vertical, ses
+           points d'altitude et l'odometre de metres ont ete supprimes. -->
+      <div class="ascbarwrap" aria-hidden="true">
+        <span class="segs vert ascbar"><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prod" id="prod">
+  <div class="wrap">
+    <div class="shead" data-r>
+      <h2 class="disp lignes" data-para="14" data-en="<span class=&quot;ln&quot;><i>A plan that</i></span><span class=&quot;ln&quot;><i><span class=&quot;acc&quot;>adjusts</span> to you</i></span>"><span class="ln"><i>Un plan qui</i></span><span class="ln"><i><span class="acc">s'ajuste</span> à toi</i></span></h2>
+      <p data-en="Built around your schedule, it changes every week based on your progression and your real-time training data.">Construit autour de ton horaire, il progresse chaque semaine selon tes résultats et tes données d'entraînement en temps réel.</p>
+    </div>
+    <div class="pgrid">
+      <div>
+        <div class="feats" data-r data-stagger>
+        <div class="feat" data-active="false"><h4 data-en="A plan that rewrites itself on your data">À tes données</h4>
+          <p data-en="Loads, sets, paces and perceived effort are logged every session. Every Sunday your week rewrites itself on them: what is moving keeps going, what stalls gets corrected, a missed session shifts the rest instead of breaking everything.">Ce que tu soulèves, à quelle vitesse tu cours, combien de temps tu récupères : ta montre enregistre tout pendant que tu t'entraînes. Ces données servent à guider le plan.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Visual guidance for every exercise">À ton horaire</h4>
+          <p data-en="Every exercise is filmed, with tempo, execution cues and the mistakes to avoid. Variations follow your equipment: full gym, garage or two dumbbells.">Tu choisis les jours où tu es libre, le programme se construit autour. Si tu manques un entraînement, le plan s'adapte et revoit la progression de la semaine suivante.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Strength, endurance and mobility in the same week">À ta fatigue</h4>
+          <p data-en="Threshold work never lands the day before legs, and mobility keeps its own slot in the calendar. Order matters as much as content.">Tu dis comment tu te sens après avoir bougé, et ta montre confirme le tout. Si les deux pointent vers le rouge, on lève le pied avant que ton corps ne t'y oblige.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Nutrition without obsessive counting">À ton assiette</h4>
+          <p data-en="Clear guidelines, sample meals and recipes, set on your goal and what you like to eat. Nothing to weigh, nothing to count.">Combien manger, comment répartir tes repas, des idées de recettes : tout est calé sur ton profil et ton objectif.</p></div>
+        </div>
+        <div class="carounav" aria-hidden="true">
+          <span class="segs baro"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="pcta" data-r><a href="#prog" class="btn" data-en="Get your plan <span>→</span>">Obtiens ton plan <span>→</span></a></div>
+      </div>
+      <div>
+        <div class="stage">
+        <model-viewer id="phone3d" tabindex="-1"
+          src="https://cdn.jsdelivr.net/gh/jerome4432/hybrid-assets@main/phone.glb"
+          alt="Téléphone affichant le plan d'entraînement"
+          camera-orbit="194deg 90deg auto" camera-target="0m 0.0816m 0m"
+          interpolation-decay="1" interaction-prompt="none"
+          shadow-intensity="0" exposure="1.6" environment-image="neutral"
+          tone-mapping="neutral"
+          poster="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20296%20604%22%20width%3D%22296%22%20height%3D%22604%22%3E%0A%20%20%3Crect%20width%3D%22296%22%20height%3D%22604%22%20rx%3D%2242%22%20fill%3D%22%23E4E7EA%22%2F%3E%0A%20%20%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%22276%22%20height%3D%22584%22%20rx%3D%2234%22%20fill%3D%22%23EFF1F3%22%2F%3E%0A%3C%2Fsvg%3E"
+          loading="lazy" reveal="auto"></model-viewer>
+          <div class="shadow" aria-hidden="true"></div>
+          <div class="caps">
+            <div class="cap cap-0">
+              <b data-en="Your week, day by day">Ta semaine, jour par jour</b>
+              <span data-en="What is coming, what you did, and how you slept.">Ce qui t'attend, ce que tu as fait, et comment tu as dormi.</span>
+            </div>
+            <div class="cap cap-1">
+              <b data-en="Your readiness in one word">Ton état de forme en un mot</b>
+              <span data-en="Fresh or tired: your next week is built on it.">Frais ou fatigué : ta semaine suivante se construit là-dessus.</span>
+            </div>
+            <div class="cap cap-2">
+              <b data-en="Your recovery is tracked">Ta récupération se suit</b>
+              <span data-en="Your sleep and resting heart rate say when to push and when to ease off.">Ton sommeil et ton pouls au repos disent quand pousser et quand lever le pied.</span>
+            </div>
+            <div class="cap cap-3">
+              <b data-en="Every run logs itself">Chaque sortie s'enregistre seule</b>
+              <span data-en="Your watch sends distance, time and pace without you writing anything down.">Ta montre envoie la distance, le temps et le rythme sans que tu notes rien.</span>
+            </div>
+          </div>
+          <div class="segs prog" role="group" aria-label="Écrans de l'application" data-en-aria="App screens">
+            <button type="button" aria-label="Écran 1" data-en-aria="Screen 1"></button>
+            <button type="button" aria-label="Écran 2" data-en-aria="Screen 2"></button>
+            <button type="button" aria-label="Écran 3" data-en-aria="Screen 3"></button>
+            <button type="button" aria-label="Écran 4" data-en-aria="Screen 4"></button>
+          </div>
+          <p class="geste g-tactile" data-en="Swipe to see the screens">Balaye pour voir les écrans</p>
+          <p class="geste g-souris" data-en="Drag, click or use the arrow keys">Glisse, clique ou utilise les flèches</p>
+        </div>
+<script type="module">
+  const mv = document.getElementById('phone3d');
+  const stage = mv.closest('.stage');
+  // Le modele est masque par CSS, mais SEULEMENT si ce module s'execute :
+  // sans cette classe, un module qui ne se charge pas laisserait le telephone
+  // invisible pour toujours. Aucun etat par defaut invisible.
+  stage.classList.add('pilote');
+
+  // Ordre : semaine, forme, recuperation, sorties.
+  // URL epinglees sur un sha : @main reste en cache chez jsDelivr pendant des
+  // heures apres une mise a jour des captures.
+  const SHA = '88b60e28ea86d7666db0a7f64aa03bc2985a0c28';
+  const base = 'https://cdn.jsdelivr.net/gh/jerome4432/hybrid-assets@' + SHA + '/';
+  const SCREENS = [
+    base + 'screencalendar.png',
+    base + 'screenhaut.png',
+    base + 'screenmetrics.png',
+    base + 'screenintervals.png',
+  ];
+
+  // PLACEMENT DE LA CAPTURE DANS LA DALLE.
+  // ATTENTION : sur ce modele, V POSITIF REMONTE l'image, il ne la descend pas.
+  // L'UV de la dalle est orientee a l'envers de l'hypothese courante ; verifie
+  // au rendu avant de toucher a cette valeur.
+  //
+  // REGLAGE.v et BAS decrivent une FENETRE de lecture dans le PNG, [v, BAS],
+  // calee sur les marges noires mesurees dans les fichiers sources
+  // (942 x 2041, les quatre identiques en bas) :
+  //   - le contenu finit a v = 0.9196, les 8,04 % restants sont du noir : c'est
+  //     lui la bande noire du bas. La fenetre s'arrete donc pile la, et c'est
+  //     BAS qui la tient. NE PAS retirer setScale : sans elle la bande revient.
+  //   - le contenu commence entre 1,62 % et 3,09 % selon la capture, trop haut
+  //     pour passer sous l'ile. Un decalage NEGATIF lit au-dessus du fichier et
+  //     le bord noir se prolonge, ce qui degage le titre de l'app.
+  const BAS = 0.9196;
+  const REGLAGE = {v: -0.062};
+  // CLAMP_TO_EDGE, obligatoire : par defaut le sampler est en REPEAT (10497) et
+  // un decalage negatif ramenerait le BAS de la capture au-dessus de l'ile.
+  const BORD = 33071;
+
+  // LE DEFILEMENT VERTICAL NE PILOTE PLUS RIEN. La section est un bloc normal
+  // d'une hauteur d'ecran : le scroll de la page la traverse sans etre retenu.
+  // Les ecrans ne changent qu'au balayage horizontal.
+
+  let poser = null, indexCourant = -1, pret = false, appliquer = () => {};
+
+  const poserEcrans = async () => {
+    const mat = mv.model.materials.find(m => m.name === '17ProMax_Screen');
+    if (!mat) { console.warn('ecran introuvable', mv.model.materials.map(m => m.name)); return; }
+
+    // Noir tant que la premiere texture n'est pas attachee : evite de
+    // voir l'ecran d'origine du modele.
+    mat.pbrMetallicRoughness.setBaseColorFactor([0,0,0,1]);
+    mat.pbrMetallicRoughness.setMetallicFactor(0);
+    mat.setEmissiveFactor([0,0,0]);
+
+    const texs = await Promise.all(SCREENS.map(u => mv.createTexture(u)));
+
+    // Le sampler ne s'applique qu'apres l'attachement de la texture : il
+    // parcourt la liste des textures three.js qui lui sont rattachees, et sur
+    // une texture pas encore attachee cette liste est vide. L'appel est alors
+    // une non-operation totalement silencieuse.
+    appliquer = () => {
+      for (const info of [mat.pbrMetallicRoughness.baseColorTexture, mat.emissiveTexture]) {
+        const s = info.texture && info.texture.sampler;
+        if (!s) continue;
+        s.setMinFilter(9729); s.setMagFilter(9729);
+        if (s.setWrapS) s.setWrapS(BORD);
+        if (s.setWrapT) s.setWrapT(BORD);
+        if (s.setOffset) s.setOffset({u: 0, v: REGLAGE.v});
+        // BAS - v, jamais une constante : le bas de la fenetre reste colle a la
+        // fin du contenu quoi qu'on fasse du decalage.
+        if (s.setScale)  s.setScale({u: 1, v: BAS - REGLAGE.v});
+      }
+    };
+    // Reglage en direct depuis la console : regler(-0.05), regler(-0.08)...
+    // Valeur NEGATIVE pour descendre la capture sur ce modele.
+    window.regler = v => { REGLAGE.v = v; appliquer(); return {v, echelle: BAS - v}; };
+
+    poser = (i) => {
+      if (i === indexCourant) return;
+      indexCourant = i;
+      const t = texs[i];
+      mat.pbrMetallicRoughness.baseColorTexture.setTexture(t);
+      mat.emissiveTexture.setTexture(t);
+      appliquer();
+      stage.dataset.screen = i;
+    };
+
+    poser(0);
+    mat.pbrMetallicRoughness.setBaseColorFactor([1,1,1,1]);
+    mat.setEmissiveFactor([1,1,1]);
+    pret = true;
+    stage.classList.add('pret');
+    suivre();
+  };
+
+  /* --------- POSITION : BALAYAGE HORIZONTAL SEUL --------- */
+  const N = SCREENS.length;
+  // La barre a segments est ecrite d'ici et pas depuis la boucle de scroll de
+  // main.js : rien ici n'est declenche par un evenement de scroll.
+  const BARRE = stage.querySelector('.prog');
+  const SEGS  = [...BARRE.children];
+  const GESTES = [...stage.querySelectorAll('.geste')];
+  const vu = () => GESTES.forEach(g => g.dataset.vu = 'true');
+  // second argument : l'index courant reste ACTIF (bleu) meme rempli a 100 %.
+  const segs = (p, i) => { if (window.THM_SEGS) window.THM_SEGS(BARRE, p, i); };
+  let index = 0, enRotation = false;
+
+  const suivre = () => {
+    if (!poser) return;
+    // Tant que le telephone se retourne, l'ecran reste le premier : sinon on ne
+    // lit ni l'arrivee de l'objet ni la capture.
+    const i = enRotation ? 0 : index;
+    segs((i + 1) / N, i);
+    poser(i);
+  };
+
+  const aller = (k) => {
+    const cible = Math.min(N - 1, Math.max(0, k));
+    if (cible === index) return;
+    index = cible;
+    vu();                                   // l'invite s'efface au premier geste
+    suivre();
+  };
+  const pas = (sens) => aller(index + sens);
+
+  // TROIS ENTREES A LA SOURIS, parce qu'un pave sans defilement horizontal ne
+  // donnait aucun moyen de changer d'ecran : les segments sont cliquables, les
+  // fleches naviguent, et on peut glisser sur le telephone lui-meme.
+  SEGS.forEach((b, k) => b.addEventListener('click', () => aller(k)));
+  BARRE.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    pas(d);
+    SEGS[index].focus();
+  });
+  let mx = 0, glisse = false;
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;   // le tactile a son propre chemin
+    mx = e.clientX; glisse = true;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!glisse || e.pointerType === 'touch') return;
+    const dx = e.clientX - mx;
+    if (Math.abs(dx) > 44) { glisse = false; pas(dx < 0 ? 1 : -1); }
+  });
+  addEventListener('pointerup', () => { glisse = false; }, {passive:true});
+
+  // Tactile : on n'intercepte que si le geste est franchement horizontal.
+  // Ecouteurs passifs, aucun preventDefault : le scroll vertical de la page
+  // traverse la section sans jamais etre retenu ni ralenti.
+  let x0 = 0, y0 = 0, actif = false;
+  stage.addEventListener('touchstart', e => {
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; actif = true;
+  }, {passive:true});
+  stage.addEventListener('touchmove', e => {
+    if (!actif) return;
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      actif = false;
+      pas(dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+  stage.addEventListener('touchend', () => { actif = false; }, {passive:true});
+
+  // Pave tactile : defilement horizontal, verrou de 420 ms
+  let verrou = 0;
+  stage.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    const t = performance.now();
+    if (t - verrou < 420) return;
+    verrou = t;
+    pas(e.deltaX > 0 ? 1 : -1);
+  }, {passive:true});
+
+  /* --------- ROTATION D'ARRIVEE --------- */
+  const DEPART = -16, ARRIVEE = 194, BALANCE = 186, DUREE = 1900, DELAI = 80;
+
+  const bezier = (x1,y1,x2,y2) => {
+    const cx=3*x1, bx=3*(x2-x1)-cx, ax=1-cx-bx;
+    const cy=3*y1, by=3*(y2-y1)-cy, ay=1-cy-by;
+    const fx=t=>((ax*t+bx)*t+cx)*t, dfx=t=>(3*ax*t+2*bx)*t+cx;
+    return x=>{ let t=x;
+      for(let i=0;i<6;i++){ const e=fx(t)-x, d=dfx(t);
+        if(Math.abs(e)<1e-5||Math.abs(d)<1e-6) break; t-=e/d; }
+      t=Math.min(1,Math.max(0,t)); return ((ay*t+by)*t+cy)*t; };
+  };
+  const COURBE = bezier(.36,.02,.2,1);
+  const doux = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let rayon = null, raf = 0;
+  const orbite = a => { if (rayon !== null) mv.cameraOrbit = a + 'deg 90deg ' + rayon + 'm'; };
+
+  const balancer = t0 => {
+    (function p(now){
+      const u = ((now - t0) / 18000) % 1;
+      orbite(ARRIVEE + (BALANCE - ARRIVEE) * (1 - Math.cos(u * 2 * Math.PI)) / 2);
+      raf = requestAnimationFrame(p);
+    })(t0);
+  };
+  const jouer = () => {
+    if (rayon === null || !pret) return;
+    cancelAnimationFrame(raf);
+    stage.classList.add('visible');   // le modele n'apparait qu'ici
+    if (doux) { orbite(ARRIVEE); enRotation = false; suivre(); return; }
+    enRotation = true;
+    const t0 = performance.now() + DELAI;
+    (function p(now){
+      const t = Math.min(1, Math.max(0, (now - t0) / DUREE));
+      orbite(DEPART + (ARRIVEE - DEPART) * COURBE(t));
+      if (t < 1) raf = requestAnimationFrame(p);
+      else { enRotation = false; suivre(); balancer(now); }
+    })(performance.now());
+  };
+
+  const demarrer = () => {
+    try { rayon = mv.getCameraOrbit().radius; } catch(e){ console.warn('rayon non resolu', e); }
+    poserEcrans().then(() => { if (stage.classList.contains('in')) jouer(); });
+  };
+  if (mv.model) demarrer(); else mv.addEventListener('load', demarrer);
+
+  // Filet de securite : si le .glb ou les captures ne repondent pas, le
+  // telephone resterait invisible. Au bout de 8 s on le montre quand meme,
+  // avec la dalle noire posee plus haut plutot que l'ecran d'origine.
+  setTimeout(() => {
+    if (!pret) { stage.classList.add('pret'); if (stage.classList.contains('in')) stage.classList.add('visible'); }
+  }, 8000);
+
+  new IntersectionObserver(e => e.forEach(x => {
+    const dedans = x.isIntersecting;
+    stage.classList.toggle('in', dedans);
+    if (dedans) jouer();
+    else {
+      cancelAnimationFrame(raf);
+      stage.classList.remove('visible');   // on cache avant de replacer le dos
+      orbite(DEPART);
+      enRotation = false;
+    }
+    // L'observateur ne sert plus qu'a DEUX choses : declencher la rotation
+    // d'arrivee et faire apparaitre le modele. Il ne pilote aucun ecran.
+  }), {threshold:.12, rootMargin:'0px 0px -12% 0px'}).observe(stage);
+</script>
+        </div>
+      </div>
+    </div>
+</section>
+
+
+
+<section id="prog">
+  <div class="wrap">
+    <div class="shead" data-r>
+      <h2 class="disp" data-para="14" data-en="Discover <span class=&quot;acc&quot;>your profile</span>">Découvre <span class="acc">ton profil</span></h2>
+      <p data-en="Whether you want to lose weight, put on muscle, run further or climb higher, your plan is built around you. All that is left is finding the one that looks like you.">Que tu veuilles perdre du poids, prendre du muscle, courir plus loin ou monter plus haut, ton plan se construit autour de toi. Reste à trouver celui qui te ressemble.</p>
+    </div>
+    <div class="caroubox">
+    <div class="cards" data-r data-stagger>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Perte de poids : decouvrir l'approche" data-en-aria="Weight loss: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-perte-de-poids.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Getting back in shape">Remise en forme</div>
+                <h3 data-en="Weight loss">Perte de poids</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You have tried before, often on your own. Simple machine work, a cardio pace you can actually hold, and weight that comes off without your life stopping.">Tu as déjà essayé, souvent seul. Ici, des séances simples sur machines, un cardio que tu peux tenir, et un poids qui descend sans que ta vie s'arrête.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-perte-de-poids.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Weight loss">Perte de poids</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="2 to 3 / wk">2 à 3 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 min">45 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="2 easy runs">2 sorties faciles</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="machines">machines</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Full">Corps</span></div>
+                <div class="off"><b data-en="T">M</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="W">M</b><span data-en="Run">Course</span></div>
+                <div><b data-en="T">J</b><span data-en="Full">Corps</span></div>
+                <div class="off"><b data-en="F">V</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="S">S</b><span data-en="Walk">Marche</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You train the whole body with simple, guided movements.">Tu entraînes le corps entier avec des mouvements simples et guidés.</li>
+                <li data-en="Easy running, with one faster run a week.">Course légère, avec une sortie plus rapide par semaine.</li>
+                <li data-en="No calorie counting, but you get clear reference points.">Pas besoin de compter les calories, mais on te donne des points de repère.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you are starting from zero and want a simple frame.">Pour toi si tu pars de zéro et que tu veux un cadre simple.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Prise de masse : decouvrir l'approche" data-en-aria="Muscle gain: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-muscle-lean.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Lean mass">Muscle sec</div>
+                <h3 data-en="Muscle gain">Prise de masse</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You already train, but the bar has stopped moving. Heavy work on the big lifts, just enough running to stay lean, and loads that keep climbing.">Tu t'entraînes déjà, mais la barre ne monte plus. Du lourd sur les gros mouvements, assez de course pour rester sec, et des charges qui progressent.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-muscle-lean.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Muscle gain">Prise de masse</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="5 / wk">5 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="60 to 75 min">60 à 75 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="1 to 2 easy runs">1 à 2 sorties faciles</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="full gym">salle complète</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Upper">Haut</span></div>
+                <div><b data-en="T">M</b><span data-en="Legs">Jambes</span></div>
+                <div class="off"><b data-en="W">M</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="T">J</b><span data-en="Upper">Haut</span></div>
+                <div><b data-en="F">V</b><span data-en="Legs">Jambes</span></div>
+                <div><b data-en="S">S</b><span data-en="Run">Course</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You alternate upper and lower body, five times a week.">Tu alternes le haut et le bas du corps, cinq fois par semaine.</li>
+                <li data-en="Fewer reps, with loads that climb week after week.">Moins de répétitions, avec des charges qui augmentent progressivement.</li>
+                <li data-en="You get Xavier's sample meals, with enough protein for your muscle to keep up.">On te propose des repas types de Xavier, avec assez de protéines pour que ton muscle suive.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you already train, but you have plateaued.">Pour toi si tu t'entraînes déjà, mais que tu plafonnes.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Athlète hybride : decouvrir l'approche" data-en-aria="Hybrid athlete: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-athlete-hybride.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Complete performance">Performance complète</div>
+                <h3 data-en="Hybrid athlete">Athlète hybride</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You run and you lift, and one always eats the other. Three of each a week, ordered so strength and breath climb together.">Tu cours et tu soulèves, et l'un mange toujours l'autre. Trois de chaque par semaine, dans un ordre pensé pour que la force et le souffle montent ensemble.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-athlete-hybride.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Hybrid athlete">Athlète hybride</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="6 / wk">6 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 to 75 min">45 à 75 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="3 runs, one long">3 sorties dont une longue</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="full gym">salle complète</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">M</b><span data-en="Run">Course</span></div>
+                <div><b data-en="W">M</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">J</b><span data-en="Run">Course</span></div>
+                <div><b data-en="F">V</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="S">S</b><span data-en="Long">Longue</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="The perfect balance: three gym sessions and three runs.">L'équilibre parfait : tu enchaînes trois séances en salle et trois sorties de course.</li>
+                <li data-en="When both land on the same day, you run first and lift after.">Quand les deux tombent le même jour, tu cours d'abord et tu soulèves ensuite.</li>
+                <li data-en="The strongest of the runners, the fastest of the strong.">Le plus musclé des coureurs, le plus rapide des costauds.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you want to run a half without losing the strength you built.">Pour toi si tu veux courir un demi sans perdre la force que tu as bâtie.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Alpiniste : decouvrir l'approche" data-en-aria="Mountaineer: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-alpiniste.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="High altitude">Haute montagne</div>
+                <h3 data-en="Mountaineer">Alpiniste</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You have a summit in mind and a date. Load carrying, climbing and useful strength, built backwards from your départure, without the size that costs at altitude.">Tu as un sommet en tête et une date. Port de charge, montée et force utile, calés à rebours sur ton départ, sans la masse qui pèse en altitude.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-alpiniste.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Mountaineer">Alpiniste</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="5 to 6 / wk">5 à 6 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 to 90 min">45 à 90 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="1 long loaded walk">1 longue sortie avec sac</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="gym and outdoors">salle et extérieur</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">M</b><span data-en="Pack">Sac</span></div>
+                <div><b data-en="W">M</b><span data-en="Gym">Salle</span></div>
+                <div class="off"><b data-en="T">J</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="F">V</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="S">S</b><span data-en="Climb">Montée</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You build strength that works in the mountains, without weight to carry.">Tu bâtis une force qui te sert en montagne, sans prendre de poids à porter.</li>
+                <li data-en="One long outing a week, climbing or with a loaded pack.">Une longue sortie par semaine, en montée ou avec un sac chargé.</li>
+                <li data-en="No guessing your timing: the plan is built on your target date.">Pas besoin de deviner ton timing, on base le plan sur la date de ton objectif.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you, whether you are starting out in the mountains or already have a summit in mind.">Pour toi, que tu veuilles t'initier à l'alpinisme ou que tu aies déjà un sommet en tête.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+    </div>
+    <div class="carounav" aria-hidden="true"><span class="segs baro"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="shead" data-r>
+      <h2 class="disp" data-para="14" data-en="The questions that <span class=&quot;acc&quot;>come up</span>">Les questions qui <span class="acc">reviennent</span></h2>
+    </div>
+
+    <div class="qa" data-r data-stagger>
+      <div class="q" data-state="open">
+        <button class="qh" type="button" id="qb1" aria-expanded="true" aria-controls="qp1">
+          <span data-en="Is my plan really built for me?">Mon plan est vraiment fait pour moi&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp1" role="region" aria-labelledby="qb1">
+          <div><p data-en="Yes. It is built from your own data, not from a generic template. Your loads and reps at the gym, your running pace and your heart rate show where you stand, and every week your plan is built on that. You progress, it adds a little load. You stall, it eases off to let you recover. You never start over, you build on what you have already done.">Oui. Il se construit à partir de tes propres données, pas d'un modèle générique. Tes charges et tes répétitions au gym, ton allure de course et ta fréquence cardiaque indiquent où tu en es rendu, et chaque semaine, ton plan se construit là-dessus. Tu progresses, il ajoute un peu de charge. Tu stagnes, il allège pour te laisser récupérer. On ne repart jamais de zéro, on bâtit sur ce que tu as déjà fait.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb2" aria-expanded="false" aria-controls="qp2">
+          <span data-en="What level do I start from?">Je pars de quel niveau&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp2" role="region" aria-labelledby="qb2">
+          <div><p data-en="From wherever you are, and that is the point: there are options for every profile. Whether you are a complete beginner or after a new summit, your plan offers you the version that suits you and progresses from there. The best proof is Xavier: he started by losing 40 lb, and today he climbs Everest. Nothing is out of reach.">De là où tu es, et c'est ça l'important, il y a des options pour tous les profils. Que tu sois débutant complet ou en quête d'un nouveau sommet, ton plan te propose la version qui te convient et progresse à partir de là. La meilleure preuve, c'est Xavier : il a commencé par perdre 40 lb, et aujourd'hui il monte l'Everest. Comme quoi, rien n'est impossible.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb3" aria-expanded="false" aria-controls="qp3">
+          <span data-en="How much time per week?">Combien de temps par semaine&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp3" role="region" aria-labelledby="qb3">
+          <div><p data-en="Two or three sessions to begin with, never more than an hour. You tell it which days you are free, your plan is built around them. If your week is heavy, your plan eases off without letting you drop out. You skip a session, it is not lost, your plan reworks the progression. You do not adapt to your plan, it adapts to you.">Deux ou trois séances pour commencer, jamais plus d'une heure. Tu indiques les jours où tu es libre, ton plan se construit autour. Si tu as une semaine chargée, ton plan s'allège sans te faire décrocher. Tu sautes une séance, elle n'est pas perdue, ton plan revoit la progression. Tu n'as pas à t'adapter à ton plan, c'est lui qui s'adapte a toi.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb4" aria-expanded="false" aria-controls="qp4">
+          <span data-en="What equipment do I need?">Il me faut quel équipement&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp4" role="region" aria-labelledby="qb4">
+          <div><p data-en="Your plan works with what you have. Just tell it what you have access to and it takes it from there, whether that is push-ups in the living room or leg press at a gym. You change setup along the way, it adjusts. You have nothing to buy to get started.">Ton plan compose avec ton équipement. Indique-lui simplement ce à quoi tu as accès et il t'accompagne, que ce soit des push-ups dans le salon ou du leg press dans un club sportif. Tu changes de setup en cours de route, il ajuste. Tu n'as rien à acheter pour commencer.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb5" aria-expanded="false" aria-controls="qp5">
+          <span data-en="How do I learn the movements?">Comment j'apprends les mouvements&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp5" role="region" aria-labelledby="qb5">
+          <div><p data-en="For every movement, Xavier filmed a demonstration to guide you. You see the pace to hold, the points to watch and the most common mistakes. You are not sure how to set your back on a deadlift, the video shows you before you touch the bar. You know exactly what to do before you do it, you never have to guess on the spot.">Pour chaque mouvement, Xavier a filmé une démonstration afin de te guider. Tu y vois le rythme à tenir, les points à surveiller et les erreurs les plus fréquentes. Tu ne sais pas comment placer ton dos au soulevé de terre, la vidéo te le montre avant que tu touches à la barre. Tu sais exactement quoi faire avant de le faire, tu n'as jamais à deviner sur place.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb6" aria-expanded="false" aria-controls="qp6">
+          <span data-en="And nutrition?">Et la nutrition&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp6" role="region" aria-labelledby="qb6">
+          <div><p data-en="A general guide, tuned to your goal. Recipe ideas and simple reference points to follow day to day. The aim is to support you, not to put you on a diet to the letter. You already eat a certain way, it helps you steer it toward your goal. No scale, no need to weigh anything.">C'est un guide général, ajusté à ton objectif. Des idées de recettes et des repères simples à suivre au quotidien. Le but, c'est de t'accompagner, pas de te faire suivre un régime à la lettre. Tu manges déjà d'une certaine façon, il t'aide à l'orienter vers ton objectif. Aucune balance, aucune obligation de tout peser.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="qmore" data-r data-en="Another question? <a href=&quot;https://www.instagram.com/xavier.ladouceur&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>DM Xavier.</a>">Une autre question&nbsp;? <a href="https://www.instagram.com/xavier.ladouceur" target="_blank" rel="noopener">Écris à Xavier en DM.</a></p>
+
+    </div>
+</section>
+
+<section class="fin">
+  <img class="bg" src="assets/img/cta-wide.jpg" alt="">
+  <div class="v"></div>
+  <div class="c">
+    <div class="wrap">
+      <h2 class="disp" data-para="14" data-r data-en="Your climb<br><span class=&quot;acc&quot;>starts here</span>">Ton ascension<br><span class="acc">commence ici</span></h2>
+      <p data-r data-en="Adopt the method and get your first plan this week.">Adopte la méthode et reçois ton premier plan cette semaine.</p>
+      <div data-r><a href="#prog" class="btn" data-en="Get your plan <span>→</span>">Obtiens ton plan <span>→</span></a></div>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script type="module">
+// CHIFFRES A CADRAN
+  // Chaque suite de chiffres est remplacée par une colonne 0-9 répétée qui
+  // descend jusqu'à sa valeur. Défini avant la bascule de langue parce que
+  // setLang() appelle buildDials() : un const déclaré plus bas serait dans sa
+  // zone morte au premier appel.
+  const RAW = new WeakMap();          // valeur en clair, le DOM ne la porte plus
+  const DIAL = new WeakMap();         // colonnes + cible, par element
+  const DOUX = matchMedia('(prefers-reduced-motion:reduce)');
+
+  // Chaque cadran anime UNE valeur numerique ; les colonnes ne sont qu'un
+  // affichage. C'est ce qui permet des comportements differents sans toucher au
+  // balisage : seule la courbe change.
+  const COURBES = {
+    // Balance : montee franche, depassement d'environ 10 %, puis oscillation
+    // amortie qui repasse sous la cible avant de s'y poser. C'est le retour
+    // d'un flechau, pas un compteur.
+    balance:{ duree:2200, f(t,T){
+      if(t<.42){ const u=t/.42; return T*1.10*(1-Math.pow(1-u,3)); }
+      const u=(t-.42)/.58;
+      return T + T*.10*Math.exp(-4.2*u)*Math.cos(5.6*u);   // continu en t=.42
+    }},
+    // Chronometre et altimetre : vitesse constante, puis freinage. C'est le geste
+    // d'un instrument reel. Une simple decroissance exponentielle part en fleche
+    // (le chrono demarrait a 36 crans par image, soit trois tours de colonne
+    // entre deux rafraichissements) et ca se lit comme un scintillement, pas
+    // comme une rotation. Le palier tient la vitesse dans le lisible.
+    chrono:{ duree:2600, f:palier(.55,.72,3)   },   // freinage court et sec
+    altim: { duree:3000, f:palier(.78,.90,2.4) },   // longue montee, arret doux
+  };
+  // part : fraction du temps a vitesse constante. atteint : fraction de la cible
+  // atteinte a la fin de ce palier. frein : durete du freinage ensuite.
+  function palier(part, atteint, frein){
+    return function(t,T){
+      if(t<part) return T*atteint*(t/part);
+      const u=(t-part)/(1-part);
+      return T*(atteint+(1-atteint)*(1-Math.pow(1-u,frein)));
+    };
+  }
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // Mecanique d'un compteur reel, et il n'y en a qu'une qui tienne.
+  // La colonne des unites tourne en continu : c'est la roue rapide.
+  // Les colonnes superieures ne bougent qu'au report, sur les dix derniers pour
+  // cent de leur intervalle, exactement comme un tambour entraine par un ergot.
+  //
+  // Ne pas remplacer ca par un roulement continu sur toutes les colonnes suivi
+  // d'une remise au net : la valeur finale les laisse a mi-course (8849 met les
+  // milliers a 8,849) et le rattrapage les fait RECULER en fin d'animation, ce
+  // qui plaque un faux rebond de balance sur tous les cadrans. C'est le defaut
+  // qui a ete corrige ici.
+  //
+  // Cette formule est monotone : la position ne recule que si la valeur recule,
+  // ce qui n'arrive que sur le mode balance, ou c'est justement voulu.
+  const TOURS = 4;        // tours max d'une colonne bornee
+  const SEUIL = 1.2;      // crans par image au-dela desquels on borne
+
+  function rendre(d, v){
+    const n = d.cols.length;
+    v = Math.max(0, v);
+    const prog = d.cible ? v/d.cible : 1;
+    for(let i=0;i<n;i++){
+      const rang = Math.pow(10, n-1-i);
+      let pos;
+      if(d.borne[i]){
+        // Colonne trop rapide pour etre suivie a l'image : on lui fait faire un
+        // nombre de tours borne et atterrir sur son chiffre. Elle reste lisible
+        // comme une rotation au lieu de scintiller.
+        pos = prog * ((Math.floor(d.cible/rang) % 10) + TOURS*10);
+      } else if(i === n-1){
+        pos = v % 10;                                   // roue rapide, continue
+      } else {
+        const q = v/rang, e = Math.floor(q), f = q-e;
+        pos = (e % 10) + (f > .9 ? (f-.9)*10 : 0);      // report sur le dernier dixieme
+      }
+      d.cols[i].style.transform = 'translateY(-'+(((pos%10)+10)%10)+'em)';
+    }
+  }
+
+  const dialObs = new IntersectionObserver(e=>e.forEach(x=>{
+    if(!x.isIntersecting) return;
+    dialObs.unobserve(x.target);
+    const d = DIAL.get(x.target);
+    if(!d) return;
+    if(DOUX.matches){ rendre(d, d.cible); return; }      // pas d'animation, valeur posee
+    const t0 = performance.now();
+    (function pas(now){
+      const t = Math.min(1,(now-t0)/d.duree);
+      rendre(d, t===1 ? d.cible : d.f(t,d.cible));
+      if(t<1) requestAnimationFrame(pas);
+    })(t0);
+  }),{threshold:.6});
+
+  function buildDials(){
+    document.querySelectorAll('[data-dial]').forEach(el=>{
+      // Après une bascule de langue l'élément a été repeuplé en texte brut, on
+      // le relit. Sinon il contient encore le cadran, dont la valeur n'est plus
+      // lisible dans le DOM : elle vient du WeakMap.
+      const raw = el.querySelector('.dial') ? RAW.get(el) : el.textContent.trim();
+      if(!raw) return;
+      RAW.set(el, raw);
+
+      const mode = COURBES[el.dataset.dial] || COURBES.chrono;
+      let html = '<span class="vh">'+esc(raw)+'</span><span class="dial" aria-hidden="true">';
+      let chiffres = '';
+      raw.split(/(\d)/).forEach(part=>{
+        if(!part) return;
+        if(/^\d$/.test(part)){
+          chiffres += part;
+          // 0 a 9 plus un 0 de bouclage : a la position 10 la colonne montre le
+          // meme glyphe qu'a la position 0, le passage se fait sans saut.
+          let bande = '';
+          for(let i=0;i<10;i++) bande += '<span>'+i+'</span>';
+          html += '<span class="reel"><span class="strip">'+bande+'<span>0</span></span></span>';
+        } else {
+          html += '<span class="fix">'+esc(part)+'</span>';
+        }
+      });
+      el.innerHTML = html+'</span>';
+
+      if(!chiffres) return;                     // valeur sans chiffre : rien a animer
+      const cols = [...el.querySelectorAll('.strip')], cible = +chiffres;
+      const images = mode.duree/16.7;
+      // une colonne est bornee si suivre la valeur reelle la ferait defiler plus
+      // vite que l'oeil et l'ecran ne suivent. Les colonnes lentes, celles qu'on
+      // lit vraiment, gardent la mecanique de report.
+      const borne = cols.map((_,i)=> (cible/Math.pow(10, cols.length-1-i))/images > SEUIL);
+      const d = {cols, cible, borne, duree:mode.duree, f:mode.f};
+      DIAL.set(el, d);
+      rendre(d, 0);                             // au repos, le cadran est a zero
+      dialObs.observe(el);
+    });
+  }
+
+  // FR / EN : le français vit dans le HTML, l'anglais dans data-en (data-en-aria
+  // pour les libellés d'accessibilité). On capture le français au chargement,
+  // avant tout échange : une arrivée directe en anglais l'effacerait sinon, et il
+  // n'y aurait plus moyen de revenir.
+  const I18N=[...document.querySelectorAll('[data-en]')].map(el=>({el,fr:el.innerHTML,en:el.dataset.en}));
+  const I18NA=[...document.querySelectorAll('[data-en-aria]')].map(el=>({el,fr:el.getAttribute('aria-label'),en:el.dataset.enAria}));
+  const META={
+    fr:"The Hybrid Method by Xavier Ladouceur : entrainement hybride force, endurance et mobilite. Plan adaptatif hebdomadaire.",
+    en:"The Hybrid Method by Xavier Ladouceur: hybrid strength, endurance and mobility training. Adaptive weekly plan."
+  };
+  function setLang(l){
+    const en = l==='en';
+    I18N.forEach(x=>{x.el.innerHTML = en ? x.en : x.fr;});
+    I18NA.forEach(x=>{x.el.setAttribute('aria-label', en ? x.en : x.fr);});
+    document.documentElement.lang = l;
+    const md=document.getElementById('metadesc');
+    if(md) md.setAttribute('content',META[l]);
+    document.querySelectorAll('#lang button').forEach(b=>{
+      const on = b.dataset.lang===l;
+      b.dataset.state = on ? 'active' : 'inactive';
+      b.setAttribute('aria-pressed',on);
+    });
+    try{localStorage.setItem('thm-lang',l);}catch(e){}
+    if(typeof poserIndicateur==='function') poserIndicateur();
+    buildDials();   // la bascule vient d'écraser les cadrans par du texte brut
+  }
+  document.querySelectorAll('#lang button').forEach(b=>{
+    b.addEventListener('click',()=>setLang(b.dataset.lang));
+  });
+
+  // Indicateur glissant du toggle. Position ET largeur sont lues sur le bouton
+  // actif, jamais codees en dur : « FR » et « EN » font la meme largeur
+  // aujourd'hui, ce ne sera pas vrai du prochain libelle.
+  const ind = document.querySelector('.langind');
+  function poserIndicateur(){
+    if(!ind) return;
+    const actif = document.querySelector('#lang button[data-state="active"]');
+    if(!actif) return;
+    const boite = actif.getBoundingClientRect();
+    const base  = ind.parentElement.getBoundingClientRect();
+    ind.style.width = boite.width + 'px';
+    ind.style.setProperty('--x', (boite.left - base.left) + 'px');
+  }
+  addEventListener('resize', poserIndicateur, {passive:true});
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(poserIndicateur);
+
+  // CTA d'achat : un seul clic compte. L'attribut porte l'etat, le JS ne
+  // touche a aucun style.
+  document.querySelectorAll('a.btn[href="#prog"],a.btn.bcta').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(b.dataset.loading==='true') return;
+      if(b.getAttribute('href')==='#') { b.dataset.loading='true'; }
+    });
+  });
+  // pas de bascule sur navigator.language : l'audience est québécoise, le français
+  // est la valeur par défaut. Seul un choix explicite est mémorisé.
+  // Les cadrans se construisent après la capture du français, jamais avant :
+  // sinon c'est le balisage du cadran qui serait mémorisé comme version française.
+  let dep='fr';
+  try{ if(localStorage.getItem('thm-lang')==='en') dep='en'; }catch(e){}
+  if(dep==='en') setLang('en'); else buildDials();
+
+  // PARALLAXE ET JAUGE DE PROGRESSION
+  // Une seule boucle rAF pour les deux, armee par le scroll et desarmee des que
+  // l'image est ecrite : rien ne tourne quand la page ne bouge pas. Les elements
+  // hors champ ne sont pas calcules, un IntersectionObserver tient la liste des
+  // visibles avec 15 % de marge pour que la position soit deja bonne a l'entree.
+  const AUSCROLL=[];   // tout ce qui doit reagir au scroll passe par ici
+  const PARA=[...document.querySelectorAll('[data-para]')];
+  const barre=document.getElementById('barre');
+  const vus=new Set();
+  let arme=false;
+
+  // getBoundingClientRect() a chaque image forcait un recalcul de mise en page
+  // par element et par frame, pendant le scroll, en concurrence avec le rendu
+  // WebGL du telephone. La position dans le document est mesuree une seule fois
+  // a l'entree et au redimensionnement, puis deduite de scrollY.
+  function mesurer(el){
+    const r=el.getBoundingClientRect();
+    el.__top=r.top+scrollY; el.__h=r.height;
+  }
+  if(PARA.length){
+    const paraObs=new IntersectionObserver(e=>e.forEach(x=>{
+      if(x.isIntersecting){ mesurer(x.target); vus.add(x.target); }
+      else vus.delete(x.target);
+    }),{rootMargin:'15% 0px 15% 0px'});
+    PARA.forEach(el=>paraObs.observe(el));
+    addEventListener('resize',()=>vus.forEach(mesurer),{passive:true});
+  }
+
+  function image(){
+    arme=false;
+    const h=innerHeight, d=document.documentElement;
+    if(!DOUX.matches) for(const el of vus){
+      const top=el.__top-scrollY;                 // equivalent a rect.top, sans lecture
+      // -1 quand le centre de l'element sort par le haut, +1 quand il entre par
+      // le bas, 0 quand il est au milieu de l'ecran
+      const p=Math.max(-1,Math.min(1,((top+el.__h/2)-h/2)/((h+el.__h)/2)));
+      el.style.setProperty('--py',(p*(+el.dataset.para||0)).toFixed(1)+'px');
+    }
+    for(const f of AUSCROLL) f();
+    if(barre){
+      const max=d.scrollHeight-h;
+      barre.style.transform='scaleX('+(max>0?Math.min(1,Math.max(0,d.scrollTop/max)):0).toFixed(4)+')';
+      barre.classList.toggle('on', d.scrollTop>h*.6);
+    }
+  }
+  // BARRE A QUATRE SEGMENTS. p va de 0 a 1 sur l'ensemble : chaque segment se
+  // remplit sur son quart. On n'ecrit que --f et data-etat, la couleur et la
+  // hauteur du segment actif vivent en CSS.
+  // `actif` force un segment a l'etat actif meme s'il est plein : sur un
+  // indicateur discret (le telephone) le segment courant est rempli a 100 %, il
+  // serait sinon compte comme franchi et perdrait son bleu.
+  function poserSegs(bar, p, actif){
+    if(!bar) return;
+    const segs = bar.children, n = segs.length;
+    for(let k=0;k<n;k++){
+      const f = Math.min(1, Math.max(0, p*n - k));
+      const s = segs[k];
+      s.style.setProperty('--f', f.toFixed(3));
+      // seuil a .999 et non 1 : un segment plein a 0,9997 restait 'actif', donc
+      // affiche en bleu et en 2px alors qu'il est franchi.
+      const etat = k === actif ? 'actif' : (f >= .999 ? 'passe' : (f > 0 ? 'actif' : 'avenir'));
+      if(s.dataset.etat !== etat) s.dataset.etat = etat;
+    }
+  }
+
+  // PILOTE DE PISTE COLLANTE. Une seule fonction de progression par section,
+  // appelee depuis l'unique boucle de scroll. La valeur est ecrite a chaque
+  // image d'apres la position : ce n'est jamais une transition CSS, donc un
+  // arret a mi-course reste fige a mi-course.
+  const COURBE = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+  function brancherVolet(el, phase, appliquer){
+    if(!el) return;
+    let haut = 0, course = 1;
+    const mesurer = () => { const r = el.getBoundingClientRect();
+      haut = r.top + scrollY; course = Math.max(1, r.height - innerHeight); };
+    mesurer();
+    addEventListener('resize', mesurer, {passive:true});
+    // will-change seulement pendant que la section est en vue, retire ensuite
+    let dedans = false;
+    new IntersectionObserver(e=>e.forEach(x=>{
+      dedans = x.isIntersecting;
+      el.classList.toggle('actif', dedans);
+      if(dedans) mesurer();
+    }),{rootMargin:'10% 0px 10% 0px'}).observe(el);
+    if(DOUX.matches) return;              // etat final pose par la feuille
+    AUSCROLL.push(()=>{
+      if(!dedans) return;
+      const pr = Math.min(1, Math.max(0, (scrollY - haut)/course));
+      appliquer(COURBE(Math.min(1, Math.max(0, (pr - phase[0])/(phase[1] - phase[0])))), pr, course);
+    });
+  }
+
+  // 1. HERO : volet inverse revele du bas vers le haut
+  const HERO = document.querySelector('.hero');
+  // TROIS TEMPS, sur une course deux fois plus longue (piste de 200svh) :
+  //   30 a 42,5 %  le volet monte. En pourcentage c'est plus court qu'avant,
+  //                mais la course ayant double la VITESSE EN PIXELS est la
+  //                meme : l'etat intermediaire moitie hero moitie panneau
+  //                reste sous le quart d'ecran.
+  //   42,5 a 60 %  rien ne bouge : le titre de section est seul a l'ecran.
+  //                C'est ce temps d'arret qui manquait, la photo commencait a
+  //                monter a l'instant meme ou le volet finissait.
+  //   60 a 100 %   la photo du chapitre 1 monte par-dessus (voir COURSE_PRE).
+  brancherVolet(document.getElementById('heropiste'), [.30,.425], (t, pr)=>{
+    HERO.style.setProperty('--hvol',  (100 - 100*t).toFixed(2)+'%');
+    HERO.style.setProperty('--hdy',   (-8*t).toFixed(3)+'%');
+    HERO.style.setProperty('--hdz',   (1 + .06*t).toFixed(4));
+    HERO.style.setProperty('--hdark', (.20*t).toFixed(3));
+    // Le bloc de texte parait APRES le rideau, 42,5 a 50 % : il arrive d'un
+    // seul morceau, jamais le paragraphe avant son titre.
+    HERO.style.setProperty('--hvtx',
+      Math.min(1, Math.max(0, (pr - .425) / .075)).toFixed(3));
+  });
+
+  // 2. SECTION FINALE : AUCUNE TRANSITION. Elle est posee apres la Q&A comme
+  //    un bloc normal. Trois montages ont ete essayes et refuses, voir le CSS.
+
+  // 3. BARRE DU TELEPHONE : c'est le module 3D qui la pilote, parce qu'il est
+  //    seul a savoir quand sa rotation d'arrivee se termine. La brancher sur
+  //    la boucle de scroll d'ici la laisserait figee sur la derniere valeur lue
+  //    tant qu'aucun evenement de scroll n'arrive.
+  window.THM_SEGS = poserSegs;
+
+  function demander(){ if(!arme){ arme=true; requestAnimationFrame(image); } }
+  addEventListener('scroll',demander,{passive:true});
+  addEventListener('resize',demander,{passive:true});
+  demander();
+
+  // révélations
+  const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.1, rootMargin:'0px 0px -4% 0px'});
+  document.querySelectorAll('[data-r]').forEach(el=>io.observe(el));
+
+  // PISTE DES 4 PANNEAUX : panneau actif et barre de progression.
+  // L'actif est celui dont le bord gauche est le plus proche du bord gauche
+  // utile de la piste. Lu depuis scrollLeft et non depuis un index : le
+  // glissement au doigt s'arrete ou il veut, un index se desynchroniserait.
+  function brancherPiste(piste, baro){
+    if(!piste || !baro) return;
+    const pans = [...piste.children], n = pans.length;
+    // Positions mesurees une fois et au redimensionnement : une lecture de mise
+    // en page par image pendant le glissement saccaderait le reste de la page.
+    let bornes = [], gouttiere = 24;
+    const mesurer = () => {
+      const base = piste.getBoundingClientRect().left + piste.scrollLeft;
+      bornes = pans.map(el => el.getBoundingClientRect().left + piste.scrollLeft - base);
+      gouttiere = parseFloat(getComputedStyle(piste).paddingLeft) || 24;
+    };
+    let arme = false, actif = -1;
+    const maj = () => {
+      arme = false;
+      const max = piste.scrollWidth - piste.clientWidth;
+      // Sur desktop la piste n'est plus un defileur : max vaut 0, l'actif
+      // retomberait sur le premier panneau et y resterait. C'est le pilote
+      // vertical ci-dessous qui prend la main.
+      if(max <= 0) return;
+      const p = max > 0 ? piste.scrollLeft / max : 0;
+      // p vaut 0 sur le premier panneau et 1 sur le dernier : ramene sur les
+      // quatre segments, le dernier doit etre plein a l'arrivee.
+      poserSegs(baro, (p * (n-1) + 1) / n);
+      const cible = piste.scrollLeft + gouttiere;
+      let best = 0, d = Infinity;
+      bornes.forEach((b,i) => { const e = Math.abs(b - cible); if(e < d){ d = e; best = i; } });
+      if(best !== actif){
+        pans.forEach((el,i) => el.dataset.active = (i === best) ? 'true' : 'false');
+        actif = best;
+      }
+    };
+    piste.addEventListener('scroll', () => { if(!arme){ arme = true; requestAnimationFrame(maj); } }, {passive:true});
+    addEventListener('resize', () => { mesurer(); maj(); }, {passive:true});
+    mesurer(); maj();
+  }
+  const navs = [...document.querySelectorAll('.carounav')];
+  brancherPiste(document.querySelector('.feats'), navs[0] && navs[0].querySelector('.baro'));
+  brancherPiste(document.querySelector('.cards'), navs[1] && navs[1].querySelector('.baro'));
+
+  // LISTE DE LA METHODE SUR DESKTOP : l'actif suit le scroll vertical, et le
+  // curseur reprend la main quand il survole un point. Sur mobile c'est
+  // brancherPiste, lu depuis scrollLeft, qui s'en charge : les deux ne tournent
+  // jamais en meme temps.
+  (function(){
+    const liste = document.querySelector('.feats');
+    if(!liste) return;
+    const points = [...liste.children];
+    const GRAND = matchMedia('(min-width:1025px)');
+    let centres = [], survol = -1;
+    // positions mesurees a l'entree et au redimensionnement, jamais par image
+    const mesurer = () => { centres = points.map(el=>{
+      const r = el.getBoundingClientRect(); return r.top + scrollY + r.height/2; }); };
+    const poser = i => points.forEach((el,k)=>{
+      const v = k===i ? 'true' : 'false';
+      if(el.dataset.active !== v) el.dataset.active = v;
+    });
+    const suivre = () => {
+      if(!GRAND.matches) return;
+      if(survol >= 0){ poser(survol); return; }
+      // 42 % de la hauteur d'ecran : un peu au-dessus du milieu, la ou l'oeil
+      // se pose quand on lit une liste en defilant.
+      const ref = scrollY + innerHeight * .42;
+      let best = 0, d = Infinity;
+      centres.forEach((p,k)=>{ const e = Math.abs(p - ref); if(e < d){ d = e; best = k; } });
+      poser(best);
+    };
+    points.forEach((el,k)=>{
+      el.addEventListener('pointerenter', ev=>{
+        if(ev.pointerType === 'touch' || !GRAND.matches) return;
+        survol = k; poser(k);
+      });
+    });
+    liste.addEventListener('pointerleave', ()=>{ survol = -1; suivre(); });
+    mesurer(); AUSCROLL.push(suivre);
+    addEventListener('resize', ()=>{ mesurer(); suivre(); }, {passive:true});
+    if(GRAND.addEventListener) GRAND.addEventListener('change', ()=>{ mesurer(); suivre(); });
+    suivre();
+  })();
+
+  // SECTION PARCOURS
+  // UNE SEULE fonction de progression pilote tout : clip-path, transform,
+  // opacite des textes et remplissage de la barre en derivent.
+  // Rien n'est declenche par une duree : si le doigt s'arrete au milieu, le
+  // volet reste a mi-hauteur.
+  // AUCUNE lecture de mise en page dans la boucle : les positions sont
+  // mesurees a l'entree et au redimensionnement, puis deduites de scrollY.
+  (function(){
+    const asc = document.getElementById('asc');
+    if(!asc) return;
+    // En mouvement reduit le pilote ne tourne pas du tout. Le neutraliser en
+    // CSS ne suffirait pas : les styles inline qu'il pose (clip-path,
+    // transform) gagnent contre n'importe quelle regle de feuille.
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const piste  = document.getElementById('ascpiste');
+    const photos = [...asc.querySelectorAll('.ascph')];
+    const textes = [...asc.querySelectorAll('.chtx')];
+
+    const grad   = asc.querySelector('.ascgrad');
+    const rsegs  = asc.querySelector('.ascbar');
+    const N = photos.length;
+
+    // le premier texte sert de socle : c'est lui qui donne sa hauteur au bloc,
+    // les trois autres sont en absolu par-dessus
+    textes[0].classList.add('socle');
+
+    // courbe demandee : cubique entrante puis sortante
+    const cb = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+    const bornes = (v,a,b)=> v<a?0 : v>b?1 : (v-a)/(b-a);
+
+    // 45 % du maintien du hero : c'est la part de course qui reste apres la
+    // fin du volet clair (revele de 30 a 55 %).
+    const PISTE_HERO = document.getElementById('heropiste');
+    let COURSE_PRE = 1;
+    let gy=0, gh=0, vh=innerHeight, marques=[];
+    function mesurer(){
+      vh = innerHeight;
+      // 40 % du maintien du hero : la photo demarre a 60 % de la course, donc
+      // apres le temps d'arret sur le titre. Cette valeur et la phase du volet
+      // dans brancherVolet sont les deux moities d'un meme reglage, elles
+      // doivent bouger ensemble.
+      COURSE_PRE = PISTE_HERO
+        ? Math.max(1, (PISTE_HERO.getBoundingClientRect().height - vh) * .40)
+        : vh;
+      const b = piste.getBoundingClientRect();
+      gy = b.top + scrollY; gh = b.height;
+    }
+
+    function image(){
+      arme = false;
+      const course = Math.max(1, gh - vh);
+      let P = (scrollY - gy) / course;
+      P = P<0?0:P>1?1:P;
+
+      // index du chapitre et progression de la transition en cours.
+      // Chaque chapitre occupe un quart de la course : moitie de maintien,
+      // moitie de transition vers le suivant.
+      // cinq creneaux : quatre chapitres, puis la sortie ou la section
+      // suivante monte par-dessus. La transition occupe les 40 DERNIERS
+      // pourcents du creneau : les 60 premiers portent la choregraphie du
+      // titre de section et l'entree du texte de chapitre.
+      // LA SORTIE A UNE TAILLE FIXE, elle n'est plus un cinquieme de la course.
+      // `.prod` remonte sur exactement une hauteur d'ecran : si on laisse les
+      // cinq creneaux egaux, raccourcir la piste la fait demarrer de plus en
+      // plus tot et elle finit par recouvrir les derniers chapitres.
+      // Les quatre chapitres se partagent donc la course MOINS un ecran, et la
+      // sortie occupe le dernier ecran, exactement.
+      // vh / course, PAS vh / gh : P est normalise sur la course (gh - vh), pas
+      // sur la hauteur de piste. Avec gh au denominateur les bornes de creneau
+      // tombaient a cote et le dernier chapitre demarrait trop tard.
+      const partSortie = Math.min(.9, vh / course);
+      const q = P <= 1 - partSortie
+        ? (P / (1 - partSortie)) * N
+        : N + (P - (1 - partSortie)) / partSortie;
+      let i = Math.floor(q); if(i>N-1) i = N-1;
+      const local = Math.min(1, q - Math.floor(q));
+      const sortie = (q >= N);
+      const dernierChap = (i === N-1);
+      let t = (!dernierChap && !sortie && local > .6) ? (local - .6) / .4 : 0;
+      const e = cb(t);
+
+      // --- photos : volet montant + derive ---
+      // La toute premiere photo est elle aussi revelee par un volet montant,
+      // par-dessus le gris de la micro-section : aucune image ne touche une
+      // autre image, et rien n'apparait d'un coup.
+      // L'ouverture est liee a l'ENTREE de la piste dans le viewport, pas a son
+      // collage : sinon la photo n'commence a monter qu'une fois la piste en
+      // haut de l'ecran, et on voit un ecran entier de gris vide sous le titre.
+      // pre vaut 0 quand le haut de la piste touche le bas du viewport, 1 quand
+      // il touche le haut.
+      // pre est CHAINE sur le volet du hero, il ne se lit plus sur l'entree de
+      // la piste dans le viewport. La scene est superposee au hero colle : la
+      // premiere photo doit commencer a monter la ou le volet clair a fini,
+      // c'est-a-dire sur les 45 derniers pourcents du maintien du hero, et
+      // etre pleine au moment ou il se decolle. Sans ce recalage la photo
+      // apparaitrait par-dessus le hero des le premier pixel de defilement.
+      const pre = Math.min(1, Math.max(0, 1 - (gy - scrollY) / COURSE_PRE));
+      const ouv = (i === 0) ? cb(pre) : 1;
+
+      // le degrade du texte apparait AVEC la photo : seul, il dessinait un
+      // panneau sombre sur le gris de la micro-section
+      grad.style.opacity = ouv.toFixed(3);
+
+      for(let k=0;k<N;k++){
+        const ph = photos[k];
+        if(k === i){                                   // sortante (ou seule)
+          ph.style.opacity = t < .7 ? 1 : (1 - (t-.7)/.3);
+          ph.style.clipPath = (k === 0 && ouv < 1)
+            ? 'inset('+((1-ouv)*100).toFixed(2)+'% 0 0 0)' : 'inset(0 0 0 0)';
+          ph.style.transform = (k === 0 && ouv < 1)
+            ? 'scale('+(1.08-0.08*ouv).toFixed(4)+')'
+            : 'translateY('+(-8*e).toFixed(3)+'%) scale('+(1+0.06*e).toFixed(4)+')';
+          ph.style.willChange = t>0 ? 'clip-path,transform' : 'auto';
+        } else if(k === i+1 && t>0){                   // entrante
+          ph.style.opacity = 1;
+          ph.style.clipPath = 'inset('+((1-e)*100).toFixed(2)+'% 0 0 0)';
+          ph.style.transform = 'scale('+(1.08-0.08*e).toFixed(4)+')';
+          ph.style.willChange = 'clip-path,transform';
+        } else {
+          ph.style.opacity = 0;
+          ph.style.willChange = 'auto';
+        }
+      }
+
+      // --- assombrissement de sortie sur les 40 derniers pourcents du dernier
+      //     chapitre : plus aucun ecran intermediaire apres la section ---
+      if(sortie){
+        const es = cb(local);
+        photos[N-1].style.transform =
+          'translateY('+(-8*es).toFixed(3)+'%) scale('+(1+0.06*es).toFixed(4)+')';
+      }
+
+      // --- titre de section : sur la premiere photo, il remonte et s'efface
+      //     sur les 30 premiers pourcents de la scene ---
+
+      // --- textes : sortant sur les 40 premiers pourcents, creux de 40 a 60,
+      //     entrant sur les 40 derniers ---
+      for(let k=0;k<N;k++){
+        const tx = textes[k];
+        if(k === i){
+          const a = bornes(t, 0, .40);
+          const e0 = (k === 0) ? bornes(local, .05, .22) : 1;   // apres le volet
+          tx.style.opacity = Math.min(1-a, e0).toFixed(3);
+          tx.style.transform = 'translateY('+(-28*a + 28*(1-e0)).toFixed(1)+'px)';
+        } else if(k === i+1 && t>0){
+          const a = bornes(t, .60, 1);
+          tx.style.opacity = a.toFixed(3);
+          tx.style.transform = 'translateY('+(28*(1-a)).toFixed(1)+'px)';
+        } else {
+          tx.style.opacity = 0;
+        }
+      }
+
+      // --- barre de progression, la meme que partout ailleurs. Le rail
+      //     vertical, ses points d'altitude et l'odometre ont ete supprimes :
+      //     un seul indicateur sur tout le site. ---
+      // (i + local) et non (i + t) : t reste a 0 sur le dernier chapitre, qui
+      // n'a pas de suivant vers lequel transiter, et le quatrieme segment ne se
+      // remplissait jamais. `local` avance sur toute la duree du creneau.
+      poserSegs(rsegs, Math.min(1, (i + (sortie ? 1 : local)) / N));
+    }
+
+    let arme = false;
+    const demander = ()=>{ if(!arme){ arme = true; requestAnimationFrame(image); } };
+    addEventListener('scroll', demander, {passive:true});
+    addEventListener('resize', ()=>{ mesurer(); demander(); }, {passive:true});
+    mesurer(); image();
+
+    // les photos suivantes sont demandees des le montage : aucune ne doit se
+    // charger pendant sa propre transition
+    photos.slice(1).forEach(p=>{ p.loading='eager'; p.decode&&p.decode().catch(()=>{}); });
+  })();
+
+  // Q&A : une seule reponse ouverte a la fois, la premiere l'est au chargement.
+  // L'etat de depart est aussi dans le balisage (class="q open" + aria-expanded),
+  // donc rien ne s'anime au premier rendu et la page reste juste sans JS.
+  document.querySelectorAll('.qa').forEach(qa=>{
+    const tetes=[...qa.querySelectorAll('.qh')];
+    const poser=(b,on)=>{
+      b.parentElement.dataset.state = on ? 'open' : 'closed';
+      b.setAttribute('aria-expanded',on?'true':'false');
+    };
+    tetes.forEach(b=>{
+      b.addEventListener('click',()=>{
+        const ouvre=b.parentElement.dataset.state!=='open';
+        tetes.forEach(a=>poser(a,false));
+        if(ouvre) poser(b,true);
+      });
+    });
+    if(tetes[0]) poser(tetes[0],true);
+  });
+
+  // cartes programmes : clic = retournement, l'approche est au dos.
+  // Une seule carte retournee a la fois : en ouvrir une referme les autres.
+  const CARTES=[...document.querySelectorAll('.card')];
+  CARTES.forEach(card=>{
+    let minuteur=0;
+    const flip=on=>{
+      if((card.dataset.state==='back')===on) return;
+      if(on) CARTES.forEach(a=>{ if(a!==card) fermer(a); });
+      card.dataset.state = on ? 'back' : 'front';
+      card.setAttribute('aria-expanded',on);
+      // .turning porte l'ombre qui se creuse pendant la rotation, retiree a la
+      // fin pour que l'animation puisse rejouer au retournement suivant
+      card.classList.add('turning');
+      clearTimeout(minuteur);
+      minuteur=setTimeout(()=>card.classList.remove('turning'),500);
+    };
+    card._fermer=()=>flip(false);
+    card.addEventListener('click',ev=>{
+      if(ev.target.closest('a')) return;                       // le CTA du dos suit son lien
+      flip(card.dataset.state!=='back');
+    });
+    card.addEventListener('keydown',ev=>{
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();flip(card.dataset.state!=='back');}
+      if(ev.key==='Escape') flip(false);
+    });
+  });
+  function fermer(c){ c._fermer&&c._fermer(); }
+
+  // .ready est posee au SECOND requestAnimationFrame : le premier s'execute
+  // avant la premiere image peinte, le second garantit qu'elle l'a ete. Tant
+  // qu'elle n'est pas la, aucune transition n'existe sur la carte, donc le
+  // premier rendu ne peut rien animer.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    CARTES.forEach(c=>c.classList.add('ready'));
+    // le hero suit la meme regle : aucune transition n'existe avant .ready,
+    // et c'est son arrivee qui declenche la revelation en cascade
+    const hero=document.querySelector('.hero');
+    if(hero) hero.classList.add('ready');
+    const asc=document.getElementById('asc');
+    if(asc) asc.classList.add('ready');
+    document.querySelectorAll('.heropiste').forEach(p=>p.classList.add('ready'));
+  }));
+
+  // Une carte retournee revient au recto des qu'elle sort du champ : dans une
+  // piste horizontale on la perd de vue sans l'avoir refermee, et on la
+  // retrouverait au dos plus tard sans savoir pourquoi.
+  if('IntersectionObserver' in window){
+    const oeil = new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(!e.isIntersecting && e.target.dataset.state==='back') fermer(e.target); });
+    }, {threshold:0});
+    CARTES.forEach(c=>oeil.observe(c));
+  }
+
+  // VSL : autoplay muet, son au premier clic, mini-coin au scroll
+  const vid=document.getElementById('vid'), vsl=document.getElementById('vsl'),
+        slot=document.getElementById('vslslot'), pipx=document.getElementById('pipx');
+  if(vid){
+    vid.play&&vid.play().catch(()=>{});
+    let closed=false;
+    function enableSound(){
+      if(!vid.muted) return;
+      vid.muted=false; vid.volume=1; vsl.classList.add('on');
+      vid.play&&vid.play().catch(()=>{});
+    }
+    document.addEventListener('click',enableSound,{once:true});
+    pipx&&pipx.addEventListener('click',ev=>{ev.stopPropagation();closed=true;vsl.classList.remove('pip');});
+    // Le basculement en mini-fenetre lisait la mise en page a CHAQUE evenement
+    // de scroll, sans passer par requestAnimationFrame : c'etait la lecture la
+    // plus couteuse de la page, et la plus frequente. Position mesuree une fois,
+    // decision prise dans la boucle unique.
+    let slotBas=null;
+    const mesurerSlot=()=>{ slotBas=slot.getBoundingClientRect().bottom+scrollY; };
+    mesurerSlot();
+    addEventListener('resize',mesurerSlot,{passive:true});
+    AUSCROLL.push(()=>{
+      if(closed||slotBas===null) return;
+      vsl.classList.toggle('pip', slotBas-scrollY<120);
+    });
+    demander();
+  }
+
+</script>
+</body>
+</html>

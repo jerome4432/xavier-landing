@@ -3,102 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="The Hybrid Method by Xavier Ladouceur : entrainement hybride force, endurance et mobilite. Plan adaptatif hebdomadaire.">
+<meta name="description" id="metadesc" content="The Hybrid Method by Xavier Ladouceur : entrainement hybride force, endurance et mobilite. Plan adaptatif hebdomadaire.">
 <title>The Hybrid Method by Xavier Ladouceur</title>
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;700&family=Inter:wght@300..800&display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=158">
 </head>
 <body>
 
-<nav id="nav"><div class="in">
-  <a href="#top" class="brand">Hybrid Method<small>BY XAVIER LADOUCEUR</small></a>
-  <div class="r">
-    <a href="#asc">L'ascension</a>
-    <a href="#prod">La méthode</a>
-    <a href="#prog">Programmes</a>
-    <a href="#prog" class="btn">Commencer</a>
-  </div>
-</div></nav>
+<div class="barre" id="barre" aria-hidden="true"></div>
 
+<!-- 190svh : le hero colle pendant 90svh, le volet clair monte dedans, puis
+     la section suivante le remplace. Aucun ancetre ne porte transform,
+     overflow:hidden, filter, backdrop-filter ni contain : le sticky en depend. -->
+<div class="heropiste" id="heropiste">
 <header class="hero" id="top">
+  <picture>
+    <source media="(max-width:767px)" srcset="assets/img/hero-summit-mob.jpg" width="1504" height="1880">
+    <img class="hfond" src="assets/img/hero-summit.jpg" alt="" width="2400" height="1400"
+         aria-hidden="true" decoding="async">
+  </picture>
+  <picture>
+    <source media="(max-width:767px)" srcset="assets/img/hero-summit-mob.jpg" width="1504" height="1880">
+    <img class="hbg" src="assets/img/hero-summit.jpg" alt="" width="2400" height="1400"
+         fetchpriority="high" decoding="async">
+  </picture>
+  <div class="voile" aria-hidden="true"></div>
+
   <div class="wrap">
-    <div class="hgrid">
-      <div data-r>
-        <h1 class="disp">The Hybrid<br><span class="acc">Method</span></h1>
-        <div class="by">by Xavier Ladouceur</div>
-        <p>D'un gars ordinaire au <b>plus jeune Québécois à avoir gravi l'Everest</b>. À seulement 23 ans, Xavier a bâti un système complet : force, endurance, mobilité. Il s'adapte à ton objectif, semaine après semaine.</p>
-        <div class="hcta">
-          <a href="#prog" class="btn">Choisir mon programme <span>→</span></a>
-          <a href="#prod" class="btn ghost">Voir la méthode</a>
+    <div class="hcont">
+      <h1 class="disp"><span class="the">The</span><span class="acc">Hybrid</span><br>Method</h1>
+
+      <div class="sig">
+        <div class="by">by <b>Xavier Ladouceur</b></div>
+        <div class="lang" id="lang" role="group" aria-label="Langue du site / Site language" data-en-aria="Site language">
+          <button type="button" data-lang="fr" data-state="active" aria-pressed="true">FR</button>
+          <span class="sep" aria-hidden="true">/</span>
+          <i class="langind" aria-hidden="true"></i>
+          <button type="button" data-lang="en" data-state="inactive" aria-pressed="false">EN</button>
         </div>
       </div>
-      <div data-r>
-        <div class="vslslot" id="vslslot">
-          <div class="vsl" id="vsl">
-            <video id="vid" poster="assets/img/reel-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
-            <div class="sound" id="sound"><span class="ic"></span><span class="tx">Activer le son</span></div>
-            <button class="pipx" id="pipx" aria-label="Fermer">×</button>
-          </div>
-        </div>
+
+      <p class="accroche" data-en="<b>At 23, he became the youngest Quebecer to reach the <em>summit of Everest</em>.</b> <span>Here is how he trained.</span>"><b>À 23 ans, il devenait le plus jeune Québécois au <em>sommet de l'Everest</em>.</b> <span>Voici comment il s'est entraîné.</span></p>
+
+      <div class="hcta">
+        <a href="#prog" class="btn" data-en="Get your plan <span>&rarr;</span>">Obtiens ton plan <span>&rarr;</span></a>
+        <a href="#prod" class="lien" data-en="See the method">Voir la méthode</a>
       </div>
+    </div>
+  </div>
+
+  <!-- assombrissement du hero pendant qu'il recule -->
+  <div class="hombre" aria-hidden="true"></div>
+
+  <!-- VOLET INVERSE. Il porte le titre de la section suivante, a la meme place
+       et avec la meme typo : quand .asc remonte dessous, le raccord ne se voit
+       pas. aria-hidden car le vrai titre suit dans le flux. -->
+  <div class="hvolet">
+    <div class="wrap">
+      <div class="asckick" data-en="The journey">Le parcours</div>
+      <h2 class="disp asctitre" data-en="From the first kilometre<br><span class=&quot;acc&quot;>to the top of the world</span>">Du premier kilomètre<br><span class="acc">au toit du monde</span></h2>
+      <!-- Le « y » renvoie a « au toit du monde » : ce paragraphe ne peut pas
+           etre eloigne du titre ni affiche seul. Il est dans le meme bloc,
+           revele par le meme volet, et la photo qui monte le recouvre AVANT
+           le titre puisqu'elle monte par le bas. -->
+      <p class="ascsub" data-en="Nobody gets there by accident. What follows is not here to impress you, it is the proof that a well built plan takes you anywhere you decide to go.">Personne ne s'y rend par accident. Ce qui suit n'est pas là pour t'impressionner, c'est la preuve qu'un plan bien construit t'emmène partout où tu décides d'aller.</p>
     </div>
   </div>
 </header>
+</div>
 
-<section class="asc" id="asc">
-  <div class="rail" id="rail"><i style="top:16%"></i><i style="top:39%"></i><i style="top:62%"></i><i style="top:85%"></i></div>
-  <div class="wrap">
-    <div class="shead" data-r>
-      <div class="lab"><i></i>L'ascension</div>
-      <h2 class="disp">Du premier kilomètre<br><span class="acc">au toit du monde</span></h2>
-      <p>Pas de talent caché, pas de génétique d'exception. Un gars du Québec qui a bâti son système une étape à la fois, jusqu'au plus haut point de la planète.</p>
-    </div>
+<section class="asc theme-dark" id="asc">
+  <!-- LE TITRE DE SECTION VIT DANS LE VOLET DU HERO, pas ici.
+       Deux exemplaires ne peuvent pas se raccorder : le hero colle sur toute la
+       hauteur du viewport, donc la vraie section n'arrive au haut de l'ecran
+       que 100svh apres le decollage. On verrait le titre partir puis revenir. -->
 
-    <div class="row" data-r>
-      <div class="ghost">01</div>
-      <div class="tx">
-        <div class="meta"><span class="i">01</span><span class="l"></span><span class="s">La transformation</span></div>
-        <h3 class="disp">Tout commence avec 40 lb de trop</h3>
-        <p>Avant les sommets, un gars ordinaire, mal dans son corps, qui décide que ça suffit. Pas de régime miracle : des <b>habitudes qui changent, une à la fois</b>.</p>
-        <p>C'est le point de départ de la majorité des membres. Xavier comprend d'où tu pars.</p>
-        <div class="st"><div><b>−40 lb</b><span>Transformation</span></div><div><b>200 lb</b><span>Physique à l'année</span></div></div>
+  <div class="ascpiste" id="ascpiste">
+    <div class="ascscene" id="ascscene">
+        <img class="ascph" data-i="0" src="assets/img/asc-01-transformation.jpg" alt="" width="1400" height="1750" fetchpriority="high" decoding="async" style="object-position:center 18%">
+        <img class="ascph" data-i="1" src="assets/img/asc-02-endurance.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:50% 30%">
+        <img class="ascph" data-i="2" src="assets/img/asc-03-altitude.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:46% 34%">
+        <img class="ascph" data-i="3" src="assets/img/asc-04-everest.jpg" alt="" width="1400" height="1750" loading="lazy" decoding="async" style="object-position:62% 30%">
+      <div class="ascgrad"></div>
+      <div class="asctx">
+          <div class="chtx" data-i="0">
+            <div class="wrap">
+              <h3 class="disp" data-en="It starts with 40 lb to lose">Tout commence avec 40 lb de trop</h3>
+              <p data-en="Before the summits, there is a body you do not own and a décision. No miracle diet. The weight came off by changing one habit at a time.">Avant les sommets, il y a un corps qu'on n'assume pas et une décision. Pas de régime miracle. Le poids est parti en changeant une habitude a la fois.</p>
+              <div class="chiffre">
+                <b data-en="40 lb">40 lb</b>
+                <span data-en="Lost at the start">Perdues au départ</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="1">
+            <div class="wrap">
+              <h3 class="disp" data-en="Ironman. Marathon. Ultras">Ironman. Marathon. Ultras</h3>
+              <p data-en="A 3.8 km swim, 180 km on the bike, a marathon to close. Then the Montréal marathon in 3:27, then five ultramarathons. What holds over those distances is consistency.">3,8 km de nage, 180 km de vélo, un marathon pour finir. Puis le marathon de Montréal en 3:27, puis cinq ultramarathons. Ce qui tient sur ces distances, c'est la régularité.</p>
+              <div class="chiffre">
+                <b data-en="11:28">11:28</b>
+                <span data-en="Ironman Texas">Ironman Texas</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="2">
+            <div class="wrap">
+              <h3 class="disp" data-en="Six summits above 6,000 m">Six sommets de plus de 6 000 m</h3>
+              <p data-en="Kilimanjaro three times, guiding 36 people to the roof of Africa. Ojos del Salado at 21. And Aconcagua solo, 6,961 m, with 80 lb on his back.">Trois fois le Kilimandjaro, où il guide 36 personnes jusqu'au toit de l'Afrique. L'Ojos del Salado à 21 ans. Et l'Aconcagua en solo, 6 961 m, avec 80 lb sur le dos.</p>
+              <div class="chiffre">
+                <b data-en="6">6</b>
+                <span data-en="Summits above 6,000 m">Sommets +6 000 m</span>
+              </div>
+            </div>
+          </div>
+          <div class="chtx" data-i="3">
+            <div class="wrap">
+              <h3 class="disp" data-en="The youngest Quebecer in history">Le plus jeune Québécois de l'histoire</h3>
+              <p data-en="Spring 2026. More than 48 hours in the death zone. On the way down, he takes part in a rescue. The same system, pushed to its limit, scaled to your level.">Printemps 2026. Plus de 48 heures dans la death zone. À la descente, il participe a un sauvetage. Le même système, poussé à son extrême, adapté à ton niveau.</p>
+              <div class="chiffre">
+                <b data-en="8,849 m">8 849 m</b>
+                <span data-en="Everest">Everest</span>
+              </div>
+            </div>
+          </div>
       </div>
-      <div class="ph"><img src="assets/img/asc-01-transformation.jpg" alt=""><div class="alt"><b>0 m</b><span>Sol</span></div></div>
-    </div>
-
-    <div class="row rev" data-r>
-      <div class="ghost">02</div>
-      <div class="tx">
-        <div class="meta"><span class="i">02</span><span class="l"></span><span class="s">L'endurance</span></div>
-        <h3 class="disp">Ironman. Marathon. Ultras</h3>
-        <p>L'Ironman Texas en <b>11 h 28</b> : 3,8 km de nage, 180 km de vélo, un marathon pour finir. Puis le marathon de Montréal en <b>3 h 27</b>, puis les ultramarathons.</p>
-        <p>L'endurance ne se dope pas à la motivation. Elle se construit avec un système.</p>
-        <div class="st"><div><b>11 h 28</b><span>Ironman Texas</span></div><div><b>3 h 27</b><span>Marathon</span></div></div>
+      <!-- Une seule forme d'indicateur sur tout le site. Le rail vertical, ses
+           points d'altitude et l'odometre de metres ont ete supprimes. -->
+      <div class="ascbarwrap" aria-hidden="true">
+        <span class="segs vert ascbar"><i></i><i></i><i></i><i></i></span>
       </div>
-      <div class="ph"><img src="assets/img/asc-02-endurance.jpg" alt=""><div class="alt"><b>42 km</b><span>Endurance</span></div></div>
-    </div>
-
-    <div class="row" data-r>
-      <div class="ghost">03</div>
-      <div class="tx">
-        <div class="meta"><span class="i">03</span><span class="l"></span><span class="s">L'altitude</span></div>
-        <h3 class="disp">Six sommets de plus de 6 000 m</h3>
-        <p>Trois fois le Kilimandjaro, où il guide <b>36 personnes</b> jusqu'au toit de l'Afrique. L'Ojos del Salado à 21 ans. Et l'<b>Aconcagua en solo</b>, 6 961 m, avec 80 lb sur le dos.</p>
-        <div class="st"><div><b>6</b><span>Sommets +6 000 m</span></div><div><b>80 lb</b><span>En solo</span></div></div>
-      </div>
-      <div class="ph"><img src="assets/img/asc-03-altitude.jpg" alt=""><div class="alt"><b>6 961 m</b><span>Altitude</span></div></div>
-    </div>
-
-    <div class="row rev" data-r>
-      <div class="ghost">04</div>
-      <div class="tx">
-        <div class="meta"><span class="i">04</span><span class="l"></span><span class="s">L'Everest</span></div>
-        <h3 class="disp">Le plus jeune Québécois de l'histoire</h3>
-        <p>Printemps 2026. Sommet de l'Everest, <b>8 849 m</b>. Plus de <b>48 heures dans la death zone</b>. À la descente, il participe à un sauvetage.</p>
-        <p>Le même système, poussé à son extrême. C'est celui que tu reçois, adapté à ton niveau.</p>
-        <div class="st"><div><b>8 849 m</b><span>Everest</span></div><div><b>48 h+</b><span>Death zone</span></div></div>
-      </div>
-      <div class="ph"><img src="assets/img/asc-04-everest.jpg" alt=""><div class="alt"><b>8 849 m</b><span>Sommet</span></div></div>
     </div>
   </div>
 </section>
@@ -106,50 +141,312 @@
 <section class="prod" id="prod">
   <div class="wrap">
     <div class="shead" data-r>
-      <div class="lab"><i></i>La méthode</div>
-      <h2 class="disp">Un plan qui <span class="acc">s'ajuste</span> à toi</h2>
-      <p>Pas un programme figé téléchargé une fois. Un système qui lit tes retours chaque semaine et recalibre la charge, le volume et l'intensité.</p>
+      <h2 class="disp lignes" data-para="14" data-en="<span class=&quot;ln&quot;><i>A plan that</i></span><span class=&quot;ln&quot;><i><span class=&quot;acc&quot;>adjusts</span> to you</i></span>"><span class="ln"><i>Un plan qui</i></span><span class="ln"><i><span class="acc">s'ajuste</span> à toi</i></span></h2>
+      <p data-en="Built around your schedule, it changes every week based on your progression and your real-time training data.">Construit autour de ton horaire, il progresse chaque semaine selon tes résultats et tes données d'entraînement en temps réel.</p>
     </div>
     <div class="pgrid">
-      <div data-r>
-        <div class="feat"><div class="n">01</div><div><h4>Plan adaptatif hebdomadaire</h4><p>Tu notes ton ressenti et tes performances. La semaine suivante se construit dessus, pas sur une moyenne.</p></div></div>
-        <div class="feat"><div class="n">02</div><div><h4>Chaque mouvement démontré</h4><p>Xavier filme l'exécution, les erreurs fréquentes et les variantes selon ton matériel.</p></div></div>
-        <div class="feat"><div class="n">03</div><div><h4>Nutrition sans calcul obsessif</h4><p>Des repères clairs, des repas types et des recettes, adaptés à ton objectif.</p></div></div>
+      <div>
+        <div class="feats" data-r data-stagger>
+        <div class="feat" data-active="false"><h4 data-en="A plan that rewrites itself on your data">À tes données</h4>
+          <p data-en="Loads, sets, paces and perceived effort are logged every session. Every Sunday your week rewrites itself on them: what is moving keeps going, what stalls gets corrected, a missed session shifts the rest instead of breaking everything.">Ce que tu soulèves, à quelle vitesse tu cours, combien de temps tu récupères : ta montre enregistre tout pendant que tu t'entraînes. Ces données servent à guider le plan.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Visual guidance for every exercise">À ton horaire</h4>
+          <p data-en="Every exercise is filmed, with tempo, execution cues and the mistakes to avoid. Variations follow your equipment: full gym, garage or two dumbbells.">Tu choisis les jours où tu es libre, le programme se construit autour. Si tu manques un entraînement, le plan s'adapte et revoit la progression de la semaine suivante.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Strength, endurance and mobility in the same week">À ta fatigue</h4>
+          <p data-en="Threshold work never lands the day before legs, and mobility keeps its own slot in the calendar. Order matters as much as content.">Tu dis comment tu te sens après avoir bougé, et ta montre confirme le tout. Si les deux pointent vers le rouge, on lève le pied avant que ton corps ne t'y oblige.</p></div>
+        <div class="feat" data-active="false"><h4 data-en="Nutrition without obsessive counting">À ton assiette</h4>
+          <p data-en="Clear guidelines, sample meals and recipes, set on your goal and what you like to eat. Nothing to weigh, nothing to count.">Combien manger, comment répartir tes repas, des idées de recettes : tout est calé sur ton profil et ton objectif.</p></div>
+        </div>
+        <div class="carounav" aria-hidden="true">
+          <span class="segs baro"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="pcta" data-r><a href="#prog" class="btn" data-en="Get your plan <span>→</span>">Obtiens ton plan <span>→</span></a></div>
       </div>
       <div>
-        <div class="phone spin" data-spin>
-          <div class="glow"></div>
-          <div class="scr">
-            <img src="assets/img/app-bg.jpg" alt="">
-            <div class="isl"></div>
-            <div class="ui">
-              <div class="top"><b>Semaine 4</b><span>Hybride</span></div>
-              <div class="days"><i class="dn">L</i><i class="dn">M</i><i class="dn">M</i><i class="on">J</i><i>V</i><i>S</i><i>D</i></div>
-              <div class="w">
-                <div class="h"><b>Force · Bas du corps</b><em>52 min</em></div>
-                <div class="rows">
-                  <span>Squat arrière<u>4 × 6</u></span>
-                  <span>Fente bulgare<u>3 × 10</u></span>
-                  <span>Soulevé roumain<u>3 × 8</u></span>
-                </div>
-              </div>
-              <div class="w">
-                <div class="h"><b>Seuil · Course</b><em>38 min</em></div>
-                <div class="rows">
-                  <span>Échauffement<u>10 min</u></span>
-                  <span>4 × 5 min @ seuil<u>Z4</u></span>
-                </div>
-              </div>
-              <div class="w">
-                <div class="h"><b>Mobilité</b><em>14 min</em></div>
-                <div class="bar"><i></i></div>
-              </div>
+        <div class="stage">
+        <model-viewer id="phone3d" tabindex="-1"
+          src="https://cdn.jsdelivr.net/gh/jerome4432/hybrid-assets@main/phone.glb"
+          alt="Téléphone affichant le plan d'entraînement"
+          camera-orbit="194deg 90deg auto" camera-target="0m 0.0816m 0m"
+          interpolation-decay="1" interaction-prompt="none"
+          shadow-intensity="0" exposure="1.6" environment-image="neutral"
+          tone-mapping="neutral"
+          poster="assets/img/phone-poster.svg"
+          loading="lazy" reveal="auto"></model-viewer>
+          <div class="shadow" aria-hidden="true"></div>
+          <div class="caps">
+            <div class="cap cap-0">
+              <b data-en="Your week, day by day">Ta semaine, jour par jour</b>
+              <span data-en="What is coming, what you did, and how you slept.">Ce qui t'attend, ce que tu as fait, et comment tu as dormi.</span>
+            </div>
+            <div class="cap cap-1">
+              <b data-en="Your readiness in one word">Ton état de forme en un mot</b>
+              <span data-en="Fresh or tired: your next week is built on it.">Frais ou fatigué : ta semaine suivante se construit là-dessus.</span>
+            </div>
+            <div class="cap cap-2">
+              <b data-en="Your recovery is tracked">Ta récupération se suit</b>
+              <span data-en="Your sleep and resting heart rate say when to push and when to ease off.">Ton sommeil et ton pouls au repos disent quand pousser et quand lever le pied.</span>
+            </div>
+            <div class="cap cap-3">
+              <b data-en="Every run logs itself">Chaque sortie s'enregistre seule</b>
+              <span data-en="Your watch sends distance, time and pace without you writing anything down.">Ta montre envoie la distance, le temps et le rythme sans que tu notes rien.</span>
             </div>
           </div>
+          <div class="segs prog" role="group" aria-label="Écrans de l'application" data-en-aria="App screens">
+            <button type="button" aria-label="Écran 1" data-en-aria="Screen 1"></button>
+            <button type="button" aria-label="Écran 2" data-en-aria="Screen 2"></button>
+            <button type="button" aria-label="Écran 3" data-en-aria="Screen 3"></button>
+            <button type="button" aria-label="Écran 4" data-en-aria="Screen 4"></button>
+          </div>
+          <p class="geste g-tactile" data-en="Swipe to see the screens">Balaye pour voir les écrans</p>
+          <p class="geste g-souris" data-en="Drag, click or use the arrow keys">Glisse, clique ou utilise les flèches</p>
+        </div>
+<script type="module">
+  const mv = document.getElementById('phone3d');
+  const stage = mv.closest('.stage');
+  // Le modele est masque par CSS, mais SEULEMENT si ce module s'execute :
+  // sans cette classe, un module qui ne se charge pas laisserait le telephone
+  // invisible pour toujours. Aucun etat par defaut invisible.
+  stage.classList.add('pilote');
+
+  // Ordre : semaine, forme, recuperation, sorties.
+  // URL epinglees sur un sha : @main reste en cache chez jsDelivr pendant des
+  // heures apres une mise a jour des captures.
+  const SHA = '88b60e28ea86d7666db0a7f64aa03bc2985a0c28';
+  const base = 'https://cdn.jsdelivr.net/gh/jerome4432/hybrid-assets@' + SHA + '/';
+  const SCREENS = [
+    base + 'screencalendar.png',
+    base + 'screenhaut.png',
+    base + 'screenmetrics.png',
+    base + 'screenintervals.png',
+  ];
+
+  // PLACEMENT DE LA CAPTURE DANS LA DALLE.
+  // ATTENTION : sur ce modele, V POSITIF REMONTE l'image, il ne la descend pas.
+  // L'UV de la dalle est orientee a l'envers de l'hypothese courante ; verifie
+  // au rendu avant de toucher a cette valeur.
+  //
+  // REGLAGE.v et BAS decrivent une FENETRE de lecture dans le PNG, [v, BAS],
+  // calee sur les marges noires mesurees dans les fichiers sources
+  // (942 x 2041, les quatre identiques en bas) :
+  //   - le contenu finit a v = 0.9196, les 8,04 % restants sont du noir : c'est
+  //     lui la bande noire du bas. La fenetre s'arrete donc pile la, et c'est
+  //     BAS qui la tient. NE PAS retirer setScale : sans elle la bande revient.
+  //   - le contenu commence entre 1,62 % et 3,09 % selon la capture, trop haut
+  //     pour passer sous l'ile. Un decalage NEGATIF lit au-dessus du fichier et
+  //     le bord noir se prolonge, ce qui degage le titre de l'app.
+  const BAS = 0.9196;
+  const REGLAGE = {v: -0.062};
+  // CLAMP_TO_EDGE, obligatoire : par defaut le sampler est en REPEAT (10497) et
+  // un decalage negatif ramenerait le BAS de la capture au-dessus de l'ile.
+  const BORD = 33071;
+
+  // LE DEFILEMENT VERTICAL NE PILOTE PLUS RIEN. La section est un bloc normal
+  // d'une hauteur d'ecran : le scroll de la page la traverse sans etre retenu.
+  // Les ecrans ne changent qu'au balayage horizontal.
+
+  let poser = null, indexCourant = -1, pret = false, appliquer = () => {};
+
+  const poserEcrans = async () => {
+    const mat = mv.model.materials.find(m => m.name === '17ProMax_Screen');
+    if (!mat) { console.warn('ecran introuvable', mv.model.materials.map(m => m.name)); return; }
+
+    // Noir tant que la premiere texture n'est pas attachee : evite de
+    // voir l'ecran d'origine du modele.
+    mat.pbrMetallicRoughness.setBaseColorFactor([0,0,0,1]);
+    mat.pbrMetallicRoughness.setMetallicFactor(0);
+    mat.setEmissiveFactor([0,0,0]);
+
+    const texs = await Promise.all(SCREENS.map(u => mv.createTexture(u)));
+
+    // Le sampler ne s'applique qu'apres l'attachement de la texture : il
+    // parcourt la liste des textures three.js qui lui sont rattachees, et sur
+    // une texture pas encore attachee cette liste est vide. L'appel est alors
+    // une non-operation totalement silencieuse.
+    appliquer = () => {
+      for (const info of [mat.pbrMetallicRoughness.baseColorTexture, mat.emissiveTexture]) {
+        const s = info.texture && info.texture.sampler;
+        if (!s) continue;
+        s.setMinFilter(9729); s.setMagFilter(9729);
+        if (s.setWrapS) s.setWrapS(BORD);
+        if (s.setWrapT) s.setWrapT(BORD);
+        if (s.setOffset) s.setOffset({u: 0, v: REGLAGE.v});
+        // BAS - v, jamais une constante : le bas de la fenetre reste colle a la
+        // fin du contenu quoi qu'on fasse du decalage.
+        if (s.setScale)  s.setScale({u: 1, v: BAS - REGLAGE.v});
+      }
+    };
+    // Reglage en direct depuis la console : regler(-0.05), regler(-0.08)...
+    // Valeur NEGATIVE pour descendre la capture sur ce modele.
+    window.regler = v => { REGLAGE.v = v; appliquer(); return {v, echelle: BAS - v}; };
+
+    poser = (i) => {
+      if (i === indexCourant) return;
+      indexCourant = i;
+      const t = texs[i];
+      mat.pbrMetallicRoughness.baseColorTexture.setTexture(t);
+      mat.emissiveTexture.setTexture(t);
+      appliquer();
+      stage.dataset.screen = i;
+    };
+
+    poser(0);
+    mat.pbrMetallicRoughness.setBaseColorFactor([1,1,1,1]);
+    mat.setEmissiveFactor([1,1,1]);
+    pret = true;
+    stage.classList.add('pret');
+    suivre();
+  };
+
+  /* --------- POSITION : BALAYAGE HORIZONTAL SEUL --------- */
+  const N = SCREENS.length;
+  // La barre a segments est ecrite d'ici et pas depuis la boucle de scroll de
+  // main.js : rien ici n'est declenche par un evenement de scroll.
+  const BARRE = stage.querySelector('.prog');
+  const SEGS  = [...BARRE.children];
+  const GESTES = [...stage.querySelectorAll('.geste')];
+  const vu = () => GESTES.forEach(g => g.dataset.vu = 'true');
+  // second argument : l'index courant reste ACTIF (bleu) meme rempli a 100 %.
+  const segs = (p, i) => { if (window.THM_SEGS) window.THM_SEGS(BARRE, p, i); };
+  let index = 0, enRotation = false;
+
+  const suivre = () => {
+    if (!poser) return;
+    // Tant que le telephone se retourne, l'ecran reste le premier : sinon on ne
+    // lit ni l'arrivee de l'objet ni la capture.
+    const i = enRotation ? 0 : index;
+    segs((i + 1) / N, i);
+    poser(i);
+  };
+
+  const aller = (k) => {
+    const cible = Math.min(N - 1, Math.max(0, k));
+    if (cible === index) return;
+    index = cible;
+    vu();                                   // l'invite s'efface au premier geste
+    suivre();
+  };
+  const pas = (sens) => aller(index + sens);
+
+  // TROIS ENTREES A LA SOURIS, parce qu'un pave sans defilement horizontal ne
+  // donnait aucun moyen de changer d'ecran : les segments sont cliquables, les
+  // fleches naviguent, et on peut glisser sur le telephone lui-meme.
+  SEGS.forEach((b, k) => b.addEventListener('click', () => aller(k)));
+  BARRE.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    pas(d);
+    SEGS[index].focus();
+  });
+  let mx = 0, glisse = false;
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;   // le tactile a son propre chemin
+    mx = e.clientX; glisse = true;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!glisse || e.pointerType === 'touch') return;
+    const dx = e.clientX - mx;
+    if (Math.abs(dx) > 44) { glisse = false; pas(dx < 0 ? 1 : -1); }
+  });
+  addEventListener('pointerup', () => { glisse = false; }, {passive:true});
+
+  // Tactile : on n'intercepte que si le geste est franchement horizontal.
+  // Ecouteurs passifs, aucun preventDefault : le scroll vertical de la page
+  // traverse la section sans jamais etre retenu ni ralenti.
+  let x0 = 0, y0 = 0, actif = false;
+  stage.addEventListener('touchstart', e => {
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; actif = true;
+  }, {passive:true});
+  stage.addEventListener('touchmove', e => {
+    if (!actif) return;
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      actif = false;
+      pas(dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+  stage.addEventListener('touchend', () => { actif = false; }, {passive:true});
+
+  // Pave tactile : defilement horizontal, verrou de 420 ms
+  let verrou = 0;
+  stage.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    const t = performance.now();
+    if (t - verrou < 420) return;
+    verrou = t;
+    pas(e.deltaX > 0 ? 1 : -1);
+  }, {passive:true});
+
+  /* --------- ROTATION D'ARRIVEE --------- */
+  const DEPART = -16, ARRIVEE = 194, BALANCE = 186, DUREE = 1900, DELAI = 80;
+
+  const bezier = (x1,y1,x2,y2) => {
+    const cx=3*x1, bx=3*(x2-x1)-cx, ax=1-cx-bx;
+    const cy=3*y1, by=3*(y2-y1)-cy, ay=1-cy-by;
+    const fx=t=>((ax*t+bx)*t+cx)*t, dfx=t=>(3*ax*t+2*bx)*t+cx;
+    return x=>{ let t=x;
+      for(let i=0;i<6;i++){ const e=fx(t)-x, d=dfx(t);
+        if(Math.abs(e)<1e-5||Math.abs(d)<1e-6) break; t-=e/d; }
+      t=Math.min(1,Math.max(0,t)); return ((ay*t+by)*t+cy)*t; };
+  };
+  const COURBE = bezier(.36,.02,.2,1);
+  const doux = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let rayon = null, raf = 0;
+  const orbite = a => { if (rayon !== null) mv.cameraOrbit = a + 'deg 90deg ' + rayon + 'm'; };
+
+  const balancer = t0 => {
+    (function p(now){
+      const u = ((now - t0) / 18000) % 1;
+      orbite(ARRIVEE + (BALANCE - ARRIVEE) * (1 - Math.cos(u * 2 * Math.PI)) / 2);
+      raf = requestAnimationFrame(p);
+    })(t0);
+  };
+  const jouer = () => {
+    if (rayon === null || !pret) return;
+    cancelAnimationFrame(raf);
+    stage.classList.add('visible');   // le modele n'apparait qu'ici
+    if (doux) { orbite(ARRIVEE); enRotation = false; suivre(); return; }
+    enRotation = true;
+    const t0 = performance.now() + DELAI;
+    (function p(now){
+      const t = Math.min(1, Math.max(0, (now - t0) / DUREE));
+      orbite(DEPART + (ARRIVEE - DEPART) * COURBE(t));
+      if (t < 1) raf = requestAnimationFrame(p);
+      else { enRotation = false; suivre(); balancer(now); }
+    })(performance.now());
+  };
+
+  const demarrer = () => {
+    try { rayon = mv.getCameraOrbit().radius; } catch(e){ console.warn('rayon non resolu', e); }
+    poserEcrans().then(() => { if (stage.classList.contains('in')) jouer(); });
+  };
+  if (mv.model) demarrer(); else mv.addEventListener('load', demarrer);
+
+  // Filet de securite : si le .glb ou les captures ne repondent pas, le
+  // telephone resterait invisible. Au bout de 8 s on le montre quand meme,
+  // avec la dalle noire posee plus haut plutot que l'ecran d'origine.
+  setTimeout(() => {
+    if (!pret) { stage.classList.add('pret'); if (stage.classList.contains('in')) stage.classList.add('visible'); }
+  }, 8000);
+
+  new IntersectionObserver(e => e.forEach(x => {
+    const dedans = x.isIntersecting;
+    stage.classList.toggle('in', dedans);
+    if (dedans) jouer();
+    else {
+      cancelAnimationFrame(raf);
+      stage.classList.remove('visible');   // on cache avant de replacer le dos
+      orbite(DEPART);
+      enRotation = false;
+    }
+    // L'observateur ne sert plus qu'a DEUX choses : declencher la rotation
+    // d'arrivee et faire apparaitre le modele. Il ne pilote aucun ecran.
+  }), {threshold:.12, rootMargin:'0px 0px -12% 0px'}).observe(stage);
+</script>
         </div>
       </div>
     </div>
-  </div>
 </section>
 
 
@@ -157,37 +454,302 @@
 <section id="prog">
   <div class="wrap">
     <div class="shead" data-r>
-      <div class="lab"><i></i>Les programmes</div>
-      <h2 class="disp">Choisis <span class="acc">ton objectif</span></h2>
-      <p>Un seul système hybride, trois parcours. Plan adaptatif, vidéos et nutrition inclus dans chacun.</p>
+      <h2 class="disp" data-para="14" data-en="Discover <span class=&quot;acc&quot;>your profile</span>">Découvre <span class="acc">ton profil</span></h2>
+      <p data-en="Whether you want to lose weight, put on muscle, run further or climb higher, your plan is built around you. All that is left is finding the one that looks like you.">Que tu veuilles perdre du poids, prendre du muscle, courir plus loin ou monter plus haut, ton plan se construit autour de toi. Reste à trouver celui qui te ressemble.</p>
     </div>
-    <div class="cards" data-r>
-      <a class="card" href="#">
-        <div class="im"><span class="i">01</span><img src="assets/img/prog-perte-de-poids.jpg" alt=""></div>
-        <div class="bd">
-          <h3>Perte de poids</h3><div class="r">Remise en forme</div>
-          <p>Retrouve ton énergie et ta forme, sans régime extrême. Un plan qui progresse à ton rythme.</p>
-          <div class="go"><span>Découvrir</span><i>→</i></div>
+    <div class="caroubox">
+    <div class="cards" data-r data-stagger>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Perte de poids : decouvrir l'approche" data-en-aria="Weight loss: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-perte-de-poids.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Getting back in shape">Remise en forme</div>
+                <h3 data-en="Weight loss">Perte de poids</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You have tried before, often on your own. Simple machine work, a cardio pace you can actually hold, and weight that comes off without your life stopping.">Tu as déjà essayé, souvent seul. Ici, des séances simples sur machines, un cardio que tu peux tenir, et un poids qui descend sans que ta vie s'arrête.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-perte-de-poids.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Weight loss">Perte de poids</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="2 to 3 / wk">2 à 3 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 min">45 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="2 easy runs">2 sorties faciles</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="machines">machines</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Full">Corps</span></div>
+                <div class="off"><b data-en="T">M</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="W">M</b><span data-en="Run">Course</span></div>
+                <div><b data-en="T">J</b><span data-en="Full">Corps</span></div>
+                <div class="off"><b data-en="F">V</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="S">S</b><span data-en="Walk">Marche</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You train the whole body with simple, guided movements.">Tu entraînes le corps entier avec des mouvements simples et guidés.</li>
+                <li data-en="Easy running, with one faster run a week.">Course légère, avec une sortie plus rapide par semaine.</li>
+                <li data-en="No calorie counting, but you get clear reference points.">Pas besoin de compter les calories, mais on te donne des points de repère.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you are starting from zero and want a simple frame.">Pour toi si tu pars de zéro et que tu veux un cadre simple.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
         </div>
-      </a>
-      <a class="card" href="#">
-        <div class="im"><span class="i">02</span><img src="assets/img/prog-muscle-lean.jpg" alt=""></div>
-        <div class="bd">
-          <h3>Muscle lean</h3><div class="r">Prise de masse</div>
-          <p>Construis du muscle de qualité et de la force, avec une programmation qui évolue chaque semaine.</p>
-          <div class="go"><span>Découvrir</span><i>→</i></div>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Prise de masse : decouvrir l'approche" data-en-aria="Muscle gain: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-muscle-lean.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Lean mass">Muscle sec</div>
+                <h3 data-en="Muscle gain">Prise de masse</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You already train, but the bar has stopped moving. Heavy work on the big lifts, just enough running to stay lean, and loads that keep climbing.">Tu t'entraînes déjà, mais la barre ne monte plus. Du lourd sur les gros mouvements, assez de course pour rester sec, et des charges qui progressent.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-muscle-lean.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Muscle gain">Prise de masse</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="5 / wk">5 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="60 to 75 min">60 à 75 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="1 to 2 easy runs">1 à 2 sorties faciles</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="full gym">salle complète</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Upper">Haut</span></div>
+                <div><b data-en="T">M</b><span data-en="Legs">Jambes</span></div>
+                <div class="off"><b data-en="W">M</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="T">J</b><span data-en="Upper">Haut</span></div>
+                <div><b data-en="F">V</b><span data-en="Legs">Jambes</span></div>
+                <div><b data-en="S">S</b><span data-en="Run">Course</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You alternate upper and lower body, five times a week.">Tu alternes le haut et le bas du corps, cinq fois par semaine.</li>
+                <li data-en="Fewer reps, with loads that climb week after week.">Moins de répétitions, avec des charges qui augmentent progressivement.</li>
+                <li data-en="You get Xavier's sample meals, with enough protein for your muscle to keep up.">On te propose des repas types de Xavier, avec assez de protéines pour que ton muscle suive.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you already train, but you have plateaued.">Pour toi si tu t'entraînes déjà, mais que tu plafonnes.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
         </div>
-      </a>
-      <a class="card" href="#">
-        <div class="im"><span class="i">03</span><img src="assets/img/prog-athlete-hybride.jpg" alt=""></div>
-        <div class="bd">
-          <h3>Athlète hybride</h3><div class="r">Performance complète</div>
-          <p>Fort, endurant et mobile à la fois. Le système complet pour être bon partout, toute l'année.</p>
-          <div class="go"><span>Découvrir</span><i>→</i></div>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Athlète hybride : decouvrir l'approche" data-en-aria="Hybrid athlete: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-athlete-hybride.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="Complete performance">Performance complète</div>
+                <h3 data-en="Hybrid athlete">Athlète hybride</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You run and you lift, and one always eats the other. Three of each a week, ordered so strength and breath climb together.">Tu cours et tu soulèves, et l'un mange toujours l'autre. Trois de chaque par semaine, dans un ordre pensé pour que la force et le souffle montent ensemble.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-athlete-hybride.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Hybrid athlete">Athlète hybride</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="6 / wk">6 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 to 75 min">45 à 75 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="3 runs, one long">3 sorties dont une longue</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="full gym">salle complète</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">M</b><span data-en="Run">Course</span></div>
+                <div><b data-en="W">M</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">J</b><span data-en="Run">Course</span></div>
+                <div><b data-en="F">V</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="S">S</b><span data-en="Long">Longue</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="The perfect balance: three gym sessions and three runs.">L'équilibre parfait : tu enchaînes trois séances en salle et trois sorties de course.</li>
+                <li data-en="When both land on the same day, you run first and lift after.">Quand les deux tombent le même jour, tu cours d'abord et tu soulèves ensuite.</li>
+                <li data-en="The strongest of the runners, the fastest of the strong.">Le plus musclé des coureurs, le plus rapide des costauds.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you if you want to run a half without losing the strength you built.">Pour toi si tu veux courir un demi sans perdre la force que tu as bâtie.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
         </div>
-      </a>
+      </article>
+
+      <article class="card" data-state="front" tabindex="0" role="button" aria-expanded="false" aria-label="Alpiniste : decouvrir l'approche" data-en-aria="Mountaineer: discover the approach">
+        <div class="in3d">
+          <div class="fc front">
+            <div class="im">
+              <img src="assets/img/prog-alpiniste.jpg" alt="" width="1000" height="1250" decoding="async">
+              <div class="cap">
+                <div class="r" data-en="High altitude">Haute montagne</div>
+                <h3 data-en="Mountaineer">Alpiniste</h3>
+              </div>
+            </div>
+            <div class="bd">
+              <p data-en="You have a summit in mind and a date. Load carrying, climbing and useful strength, built backwards from your départure, without the size that costs at altitude.">Tu as un sommet en tête et une date. Port de charge, montée et force utile, calés à rebours sur ton départ, sans la masse qui pèse en altitude.</p>
+            </div>
+            <div class="go"><span data-en="Discover">Découvrir</span><svg class="arr" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6h15"/><path d="M11.5 1.5 16.5 6l-5 4.5"/></svg></div>
+          </div>
+          <div class="fc back theme-dark">
+            <div class="bhead">
+              <img src="assets/img/prog-alpiniste.jpg" alt="" width="1000" height="1250" decoding="async">
+              <button class="flipback" type="button" aria-label="Revenir au recto" data-en-aria="Back to the front"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M18 9H3"/><path d="M9 2 2 9l7 7"/></svg></button>
+              <h3 data-en="Mountaineer">Alpiniste</h3>
+            </div>
+            <div class="bbd">
+              <i class="sp" aria-hidden="true"></i>
+              <div class="spec">
+                <div><span data-en="Sessions">Séances</span><b data-en="5 to 6 / wk">5 à 6 / sem</b></div>
+                <div><span data-en="Length">Durée</span><b data-en="45 to 90 min">45 à 90 min</b></div>
+                <div><span data-en="Running">Course</span><b data-en="1 long loaded walk">1 longue sortie avec sac</b></div>
+                <div><span data-en="Equipment">Matériel</span><b data-en="gym and outdoors">salle et extérieur</b></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="wk">
+                <div><b data-en="M">L</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="T">M</b><span data-en="Pack">Sac</span></div>
+                <div><b data-en="W">M</b><span data-en="Gym">Salle</span></div>
+                <div class="off"><b data-en="T">J</b><span data-en="Rest">Repos</span></div>
+                <div><b data-en="F">V</b><span data-en="Gym">Salle</span></div>
+                <div><b data-en="S">S</b><span data-en="Climb">Montée</span></div>
+                <div class="off"><b data-en="S">D</b><span data-en="Rest">Repos</span></div>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <ul class="appr">
+                <li data-en="You build strength that works in the mountains, without weight to carry.">Tu bâtis une force qui te sert en montagne, sans prendre de poids à porter.</li>
+                <li data-en="One long outing a week, climbing or with a loaded pack.">Une longue sortie par semaine, en montée ou avec un sac chargé.</li>
+                <li data-en="No guessing your timing: the plan is built on your target date.">Pas besoin de deviner ton timing, on base le plan sur la date de ton objectif.</li>
+              </ul>
+              <i class="sp" aria-hidden="true"></i>
+              <div class="qual">
+                <p class="oui" data-en="For you, whether you are starting out in the mountains or already have a summit in mind.">Pour toi, que tu veuilles t'initier à l'alpinisme ou que tu aies déjà un sommet en tête.</p>
+              </div>
+              <i class="sp" aria-hidden="true"></i>
+              <a class="btn sm bcta" href="#" data-en="Get your plan">Obtiens ton plan</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
     </div>
+    </div>
+    <div class="carounav" aria-hidden="true"><span class="segs baro"><i></i><i></i><i></i><i></i></span></div>
   </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="shead" data-r>
+      <h2 class="disp" data-para="14" data-en="The questions that <span class=&quot;acc&quot;>come up</span>">Les questions qui <span class="acc">reviennent</span></h2>
+    </div>
+
+    <div class="qa" data-r data-stagger>
+      <div class="q" data-state="open">
+        <button class="qh" type="button" id="qb1" aria-expanded="true" aria-controls="qp1">
+          <span data-en="Is my plan really built for me?">Mon plan est vraiment fait pour moi&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp1" role="region" aria-labelledby="qb1">
+          <div><p data-en="Yes. It is built from your own data, not from a generic template. Your loads and reps at the gym, your running pace and your heart rate show where you stand, and every week your plan is built on that. You progress, it adds a little load. You stall, it eases off to let you recover. You never start over, you build on what you have already done.">Oui. Il se construit à partir de tes propres données, pas d'un modèle générique. Tes charges et tes répétitions au gym, ton allure de course et ta fréquence cardiaque indiquent où tu en es rendu, et chaque semaine, ton plan se construit là-dessus. Tu progresses, il ajoute un peu de charge. Tu stagnes, il allège pour te laisser récupérer. On ne repart jamais de zéro, on bâtit sur ce que tu as déjà fait.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb2" aria-expanded="false" aria-controls="qp2">
+          <span data-en="What level do I start from?">Je pars de quel niveau&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp2" role="region" aria-labelledby="qb2">
+          <div><p data-en="From wherever you are, and that is the point: there are options for every profile. Whether you are a complete beginner or after a new summit, your plan offers you the version that suits you and progresses from there. The best proof is Xavier: he started by losing 40 lb, and today he climbs Everest. Nothing is out of reach.">De là où tu es, et c'est ça l'important, il y a des options pour tous les profils. Que tu sois débutant complet ou en quête d'un nouveau sommet, ton plan te propose la version qui te convient et progresse à partir de là. La meilleure preuve, c'est Xavier : il a commencé par perdre 40 lb, et aujourd'hui il monte l'Everest. Comme quoi, rien n'est impossible.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb3" aria-expanded="false" aria-controls="qp3">
+          <span data-en="How much time per week?">Combien de temps par semaine&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp3" role="region" aria-labelledby="qb3">
+          <div><p data-en="Two or three sessions to begin with, never more than an hour. You tell it which days you are free, your plan is built around them. If your week is heavy, your plan eases off without letting you drop out. You skip a session, it is not lost, your plan reworks the progression. You do not adapt to your plan, it adapts to you.">Deux ou trois séances pour commencer, jamais plus d'une heure. Tu indiques les jours où tu es libre, ton plan se construit autour. Si tu as une semaine chargée, ton plan s'allège sans te faire décrocher. Tu sautes une séance, elle n'est pas perdue, ton plan revoit la progression. Tu n'as pas à t'adapter à ton plan, c'est lui qui s'adapte a toi.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb4" aria-expanded="false" aria-controls="qp4">
+          <span data-en="What equipment do I need?">Il me faut quel équipement&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp4" role="region" aria-labelledby="qb4">
+          <div><p data-en="Your plan works with what you have. Just tell it what you have access to and it takes it from there, whether that is push-ups in the living room or leg press at a gym. You change setup along the way, it adjusts. You have nothing to buy to get started.">Ton plan compose avec ton équipement. Indique-lui simplement ce à quoi tu as accès et il t'accompagne, que ce soit des push-ups dans le salon ou du leg press dans un club sportif. Tu changes de setup en cours de route, il ajuste. Tu n'as rien à acheter pour commencer.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb5" aria-expanded="false" aria-controls="qp5">
+          <span data-en="How do I learn the movements?">Comment j'apprends les mouvements&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp5" role="region" aria-labelledby="qb5">
+          <div><p data-en="For every movement, Xavier filmed a demonstration to guide you. You see the pace to hold, the points to watch and the most common mistakes. You are not sure how to set your back on a deadlift, the video shows you before you touch the bar. You know exactly what to do before you do it, you never have to guess on the spot.">Pour chaque mouvement, Xavier a filmé une démonstration afin de te guider. Tu y vois le rythme à tenir, les points à surveiller et les erreurs les plus fréquentes. Tu ne sais pas comment placer ton dos au soulevé de terre, la vidéo te le montre avant que tu touches à la barre. Tu sais exactement quoi faire avant de le faire, tu n'as jamais à deviner sur place.</p></div>
+        </div>
+      </div>
+      <div class="q" data-state="closed">
+        <button class="qh" type="button" id="qb6" aria-expanded="false" aria-controls="qp6">
+          <span data-en="And nutrition?">Et la nutrition&nbsp;?</span><i aria-hidden="true"></i>
+        </button>
+        <div class="qp" id="qp6" role="region" aria-labelledby="qb6">
+          <div><p data-en="A general guide, tuned to your goal. Recipe ideas and simple reference points to follow day to day. The aim is to support you, not to put you on a diet to the letter. You already eat a certain way, it helps you steer it toward your goal. No scale, no need to weigh anything.">C'est un guide général, ajusté à ton objectif. Des idées de recettes et des repères simples à suivre au quotidien. Le but, c'est de t'accompagner, pas de te faire suivre un régime à la lettre. Tu manges déjà d'une certaine façon, il t'aide à l'orienter vers ton objectif. Aucune balance, aucune obligation de tout peser.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="qmore" data-r data-en="Another question? <a href=&quot;https://www.instagram.com/xavier.ladouceur&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>DM Xavier.</a>">Une autre question&nbsp;? <a href="https://www.instagram.com/xavier.ladouceur" target="_blank" rel="noopener">Écris à Xavier en DM.</a></p>
+
+    </div>
 </section>
 
 <section class="fin">
@@ -195,14 +757,14 @@
   <div class="v"></div>
   <div class="c">
     <div class="wrap">
-      <h2 class="disp" data-r>Ton sommet<br><span class="acc">commence ici</span></h2>
-      <p data-r>Rejoins la méthode et reçois ton premier plan cette semaine.</p>
-      <div data-r><a href="#prog" class="btn">Choisir mon programme <span>→</span></a></div>
-      <div class="price" data-r><b>98 $</b> / mois · ou <b>999 $</b> / an</div>
+      <h2 class="disp" data-para="14" data-r data-en="Your climb<br><span class=&quot;acc&quot;>starts here</span>">Ton ascension<br><span class="acc">commence ici</span></h2>
+      <p data-r data-en="Adopt the method and get your first plan this week.">Adopte la méthode et reçois ton premier plan cette semaine.</p>
+      <div data-r><a href="#prog" class="btn" data-en="Get your plan <span>→</span>">Obtiens ton plan <span>→</span></a></div>
     </div>
   </div>
 </section>
 
-<script src="assets/js/main.js" defer></script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script src="assets/js/main.js?v=158" defer></script>
 </body>
 </html>
